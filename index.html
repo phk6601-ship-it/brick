@@ -263,11 +263,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
    - 선생님 화면: 주소 끝에 ?teacher 를 붙여서 열기
    ========================================================= */
 const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  databaseURL: "",
-  projectId: "",
-  appId: ""
+  apiKey: "AIzaSyBGeoUHm3P6_SnodXkL4pPe0ELxBKow7WE",
+  authDomain: "paperboom.firebaseapp.com",
+  databaseURL: "https://paperboom-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "paperboom",
+  appId: "1:128502426641:web:433b6d35066051f076d5b0"
 };
 const LOCK_PATH = 'blockWorkshop/open';
 const TEACHER_PIN = '1234';
@@ -2044,10 +2044,11 @@ async function initLock(){
   if(!HAS_FB) return;
   setLocked(true,'선생님 연결 중…','잠시만 기다려 주세요.');
   try{
-    const [{initializeApp},{getDatabase,ref,onValue,set}]=await Promise.all([
+    const [{initializeApp},{getDatabase,ref,onValue,set},{getAuth,signInAnonymously}]=await Promise.all([
       import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
-      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js')]);
-    const app=initializeApp(FIREBASE_CONFIG); const db=getDatabase(app);
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js')]);
+    const app=initializeApp(FIREBASE_CONFIG); await signInAnonymously(getAuth(app)); const db=getDatabase(app);
     fb={db,ref,set};
     onValue(ref(db,LOCK_PATH),snap=>{
       fbOpen=snap.val()===true;
