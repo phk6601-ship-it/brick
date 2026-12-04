@@ -108,8 +108,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .fwho{font-size:14px;color:var(--blue);text-decoration:underline}
 .ftitle{font-family:inherit;font-size:18px;padding:8px 12px;border-radius:12px;border:3px solid var(--line);width:min(260px,26vw);background:#fff}
 .fphoto{padding:10px 14px;font-size:17px;white-space:nowrap}
-.fside{top:84px;transform:none;gap:7px}
-.fside .sb{width:60px;padding:5px 0 4px;font-size:21px}
+.fside{top:84px;transform:none;gap:5px}
+.fside .sb{width:60px;padding:4px 0 3px;font-size:19px}
 .sb.on{border-color:#2f7de1;background:#e6f0ff}
 #fBottom{position:absolute;left:12px;right:84px;bottom:calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#ffd75e,#ffc233);border-radius:22px;padding:8px 10px 10px;box-shadow:0 6px 0 #e0a514,0 10px 30px rgba(120,80,0,.25)}
 #fCats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}
@@ -130,6 +130,16 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 #fSizeBox button{font-size:17px;padding:8px 16px;border-radius:12px;background:#fff7e0;border:2px solid #f0d58a;display:flex;justify-content:space-between;gap:14px;align-items:center}
 #fSizeBox button small{font-size:13px;color:#8a6d3b}
 #fSizeBox button.on{background:#e6f0ff;border-color:#2f7de1}
+#fMovePad{position:absolute;right:84px;bottom:180px;background:#fff;border:3px solid #2f7de1;border-radius:20px;padding:10px 12px;box-shadow:0 8px 24px rgba(20,60,140,.25);display:flex;flex-direction:column;gap:8px;align-items:center;z-index:5}
+#fMovePad.hidden{display:none}
+#fMovePad b{font-size:15px;color:#1d4f9c}
+#fMovePad .mpg{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px);gap:5px}
+#fMovePad .mpg button{border-radius:14px;background:#e6f0ff;border:2px solid #9cc0f5;font-size:24px;color:#1d4f9c}
+#fMovePad .mpg button:active{transform:scale(.92);background:#cfe1ff}
+#fMovePad .mpg .mt{background:#fff3c4;border-color:#f0c64a;color:#7a5a00}
+#fMovePad .mpr{display:flex;gap:6px}
+#fMovePad .mpr button{font-size:15px;padding:7px 10px;border-radius:12px;background:#fff0ee;border:2px solid #f3b2a8}
+#fMovePad .mpr .ok{background:#e9f9e4;border-color:#9bd68a}
 #fNameBox{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(40,25,5,.35)}
 .fin{width:min(300px,80vw);font-size:20px}
 .fcard{grid-column:1/-1;display:flex;align-items:stretch;background:linear-gradient(120deg,#fffdf8,#e9f5ff)}
@@ -195,6 +205,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
   </div>
   <div class="side fside">
     <button class="sb" id="fTurn">↻<small>돌리기</small></button>
+    <button class="sb" id="fMove">✋<small>옮기기</small></button>
     <button class="sb" id="fErase">🗑️<small>지우기</small></button>
     <button class="sb" id="fUndo">↶<small>되돌리기</small></button>
     <button class="sb" id="fSpin">🔄<small>360° 보기</small></button>
@@ -205,6 +216,11 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
   </div>
   <div id="fSizeBox" class="hidden"><b>판 크기 고르기</b>
     <button data-n="32">기본<small>32×32</small></button><button data-n="48">넓게<small>48×48</small></button><button data-n="64">아주 넓게<small>64×64</small></button><button data-n="80">최대<small>80×80</small></button>
+  </div>
+  <div id="fMovePad" class="hidden">
+    <b id="fMoveT">옮길 블록을 눌러요</b>
+    <div class="mpg"><span></span><button data-d="up">▲</button><span></span><button data-d="left">◀</button><button data-d="turn" class="mt">↻</button><button data-d="right">▶</button><span></span><button data-d="down">▼</button><span></span></div>
+    <div class="mpr"><button data-d="del">🗑️ 지우기</button><button data-d="done" class="ok">✔ 다 됐어요</button></div>
   </div>
   <div id="fBottom">
     <div id="fCats"></div>
@@ -2051,7 +2067,7 @@ function setLocked(v,title,sub){
   locked=v&&!isTeacher;
   $('lock').classList.toggle('hidden',!locked);
   if(title) $('lockT').textContent=title; if(sub) $('lockP').textContent=sub;
-  if(locked){ cancelDrag(); saveTime(); try{ if(mode==='free'){ fHeld=null; controls.enabled=true; fHidePreview(); controls.autoRotate=false; } }catch(e){} } else if(S) S.t0=performance.now();
+  if(locked){ cancelDrag(); saveTime(); try{ if(mode==='free'){ if(fDrag){ fDrag=null; fRecalcHM(); } fHeld=null; controls.enabled=true; fHidePreview(); controls.autoRotate=false; } }catch(e){} } else if(S) S.t0=performance.now();
 }
 async function initLock(){
   if(!HAS_FB) return;
@@ -2209,6 +2225,7 @@ function fRebuild(){
   for(let x=0;x<FB_SIZE;x++)for(let z=0;z<FB_SIZE;z++) S.hm.set(x+','+z,1);
   const bp=fBaseP(); F.baseObj=makeObj(bp,'solid'); F.baseObj.position.set(0,0,0); root.add(F.baseObj);
   for(const e of F.list) fAddObj(e,false);
+  if(F.sel&&!F.list.includes(F.sel)) F.sel=null; fSelBox();
   fUpdateTop();
 }
 function fAddObj(e,anim){
@@ -2230,7 +2247,7 @@ function fPose(it,hr,cx,cy){
   return {p,fx,fz,y,a,b};
 }
 function fPlace(pose,hr){
-  const e={id:pose.p.item,c:pose.p.c,x:pose.fx,z:pose.fz,y:pose.y,hr}; F.list.push(e); fAddObj(e,true);
+  const e={id:pose.p.item,c:pose.p.c,x:pose.fx,z:pose.fz,y:pose.y,hr}; F.list.push(e); fAddObj(e,true); fHist({t:'add',e});
   sClick(); if(navigator.vibrate) try{navigator.vibrate(10);}catch(_){}
   fSave(); fUpdateTop();
 }
@@ -2239,9 +2256,67 @@ function fRemoveAt(cx,cy){
   const hits=ray.intersectObjects(F.objs,true); if(!hits.length){ hint('지울 블록을 눌러요',1200); return; }
   let o=hits[0].object; while(o.parent&&!o.userData.fe) o=o.parent;
   const e=o.userData.fe; if(!e) return;
-  F.list.splice(F.list.indexOf(e),1); sNope(); fRebuild(); fSave();
+  fDelEntry(e);
 }
-function fUndo(){ if(!F||!F.list.length) return; F.list.pop(); fRebuild(); fSave(); sPick(); }
+function fUndo(){
+  if(!F) return; fDeselect();
+  const h=(F.hist||[]).pop();
+  if(!h){ if(!F.list.length) return; F.list.pop(); }
+  else if(h.t==='add'){ const i=F.list.indexOf(h.e); if(i>=0) F.list.splice(i,1); }
+  else if(h.t==='del'){ F.list.splice(Math.min(h.i,F.list.length),0,h.e); }
+  else if(h.t==='move'){ Object.assign(h.e,h.from); }
+  fRebuild(); fSave(); sPick();
+}
+function fHist(h){ (F.hist=F.hist||[]).push(h); if(F.hist.length>200) F.hist.shift(); }
+function fDelEntry(e){ const i=F.list.indexOf(e); if(i<0) return; if(F.sel===e) fDeselect(); F.list.splice(i,1); fHist({t:'del',e,i}); sNope(); fRebuild(); fSave(); }
+/* --- 블록 옮기기 --- */
+function fDims(e){ const p=mkFreeP(FITEM[e.id],e.c); let [a,b]=canonDims(p); if(e.hr%2) [a,b]=[b,a]; return {a,b,h:p.h}; }
+function fObjOf(e){ return F.objs.find(o=>o.userData.fe===e); }
+function fPickAt(cx,cy){
+  const r=canvas.getBoundingClientRect(); ndc.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1); ray.setFromCamera(ndc,camera);
+  const hits=ray.intersectObjects(F.objs,true); if(!hits.length) return null;
+  let o=hits[0].object; while(o.parent&&!o.userData.fe) o=o.parent; return o.userData.fe||null;
+}
+function fRecalcHM(skip){
+  S.hm=new Map(); S.hmMax=1; for(let x=0;x<FB_SIZE;x++)for(let z=0;z<FB_SIZE;z++) S.hm.set(x+','+z,1);
+  for(const e of F.list){ if(e===skip) continue; const d=fDims(e); for(let x=e.x;x<e.x+d.a;x++)for(let z=e.z;z<e.z+d.b;z++){ const k=x+','+z; S.hm.set(k,Math.max(S.hm.get(k)||0,e.y+d.h)); } S.hmMax=Math.max(S.hmMax,e.y+d.h); S.m.maxY=Math.max(S.m.maxY,(e.y+d.h)*P); }
+}
+// 옆으로 밀었을 때 높이: 같은 높이를 유지하되, 아래가 비면 내려앉고 막히면 위로 올라가요
+function fSettleY(e,nx,nz,d,startY){
+  const boxes=[]; for(const o of F.list){ if(o===e) continue; const od=fDims(o); if(o.x<nx+d.a&&o.x+od.a>nx&&o.z<nz+d.b&&o.z+od.b>nz) boxes.push([o.y,o.y+od.h]); }
+  let y=1; for(const [y0,y1] of boxes) if(y1<=startY) y=Math.max(y,y1);
+  for(let k=0;k<400;k++){ let hit=false; for(const [y0,y1] of boxes) if(y0<y+d.h&&y1>y){ y=y1; hit=true; } if(!hit) break; }
+  return y;
+}
+function fPosObj(e){ const o=fObjOf(e); if(!o) return; const d=fDims(e); o.rotation.y=e.hr*Math.PI/2; o.position.set(e.x+d.a/2-FB_SIZE/2,e.y*P,e.z+d.b/2-FB_SIZE/2); fSelBox(); }
+let fSelMesh=null;
+function fSelBox(){
+  if(fSelMesh){ fSelMesh.parent&&fSelMesh.parent.remove(fSelMesh); fSelMesh=null; }
+  if(!F||!F.sel) return; const d=fDims(F.sel), H=d.h*P+.2;
+  const g=new THREE.BoxGeometry(d.a+.12,H,d.b+.12);
+  fSelMesh=new THREE.Group();
+  fSelMesh.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x4aa3ff,transparent:true,opacity:.22,depthWrite:false})));
+  fSelMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x1f6fe0})));
+  fSelMesh.position.set(F.sel.x+d.a/2-FB_SIZE/2,F.sel.y*P+H/2-.05,F.sel.z+d.b/2-FB_SIZE/2); root.add(fSelMesh);
+}
+function fSetTool(t){
+  F.tool=t; $('fErase').classList.toggle('on',t==='erase'); $('fMove').classList.toggle('on',t==='move');
+  $('fMovePad').classList.toggle('hidden',t!=='move'); $('fMovePad').style.bottom=($('fBottom').offsetHeight+24)+'px'; if(t!=='move') fDeselect(); else fMoveTitle();
+  document.querySelectorAll('.fpc').forEach(el=>el.classList.toggle('sel',t==='place'&&el.dataset.id===F.item)); fHidePreview();
+}
+function fMoveTitle(){ $('fMoveT').textContent=F.sel?`${FITEM[F.sel.id].label||'블록'} 옮기는 중`:'옮길 블록을 눌러요'; $('fMovePad').querySelectorAll('button').forEach(b=>{ if(b.dataset.d!=='done') b.disabled=!F.sel; b.style.opacity=(F.sel||b.dataset.d==='done')?1:.4; }); }
+function fSelectEntry(e){ F.sel=e; fSelBox(); fMoveTitle(); sPick(); }
+function fDeselect(){ if(!F) return; F.sel=null; fSelBox(); if($('fMoveT')) fMoveTitle(); }
+function fCamDir(){ const v=new THREE.Vector3(); camera.getWorldDirection(v); return Math.abs(v.x)>Math.abs(v.z)?[Math.sign(v.x),0]:[0,Math.sign(v.z)]; }
+function fMoveSel(dir){
+  const e=F.sel; if(!e) return; const from={x:e.x,z:e.z,y:e.y,hr:e.hr};
+  if(dir==='turn'){ e.hr=(e.hr+1)%4; }
+  else { const [fx,fz]=fCamDir(); const m={up:[fx,fz],down:[-fx,-fz],right:[-fz,fx],left:[fz,-fx]}[dir]; e.x+=m[0]; e.z+=m[1]; }
+  const d=fDims(e); e.x=Math.max(0,Math.min(FB_SIZE-d.a,e.x)); e.z=Math.max(0,Math.min(FB_SIZE-d.b,e.z));
+  if(e.x===from.x&&e.z===from.z&&e.hr===from.hr){ hint('판 끝이라 더 못 가요',900); sNope(); return; }
+  e.y=fSettleY(e,e.x,e.z,d,from.y);
+  fHist({t:'move',e,from}); fPosObj(e); fRecalcHM(); fSave(); sClick();
+}
 function fUpdateTop(){ if(!F) return; $('fWho').textContent=F.name?`${F.name}`:'이름 없음'; $('fTitle').value=F.title||''; $('fCount').textContent=`블록 ${F.list.length}개`; }
 function fRenderCats(){ const box=$('fCats'); box.innerHTML=''; for(const c of FCATS){ const b=document.createElement('button'); b.className='fcat'+(F.cat===c.id?' on':''); b.textContent=c.name; b.onclick=()=>{ F.cat=c.id; fRenderCats(); fRenderParts(); }; box.appendChild(b); } }
 function fItemColor(it){ return it.fixed||(it.t==='custom'&&!it.colorable?'white':F.color); }
@@ -2256,7 +2331,7 @@ function fRenderParts(){
 }
 function fRenderColors(){ const box=$('fColors'); box.innerHTML='';
   for(const c of FCOLORS){ const d=COL[c]; const b=document.createElement('button'); b.className='fcol'+(F.color===c?' on':''); b.style.background='#'+d.h.toString(16).padStart(6,'0'); if(d.t) b.style.opacity=.6; b.title=c; b.onclick=()=>{ F.color=c; fRenderColors(); fRenderParts(); sPick(); }; box.appendChild(b); } }
-function fSelect(id){ F.item=id; F.tool='place'; $('fErase').classList.remove('on'); document.querySelectorAll('.fpc').forEach(el=>el.classList.toggle('sel',el.dataset.id===id)); sPick(); }
+function fSelect(id){ F.item=id; if(F.tool!=='place') fSetTool('place'); document.querySelectorAll('.fpc').forEach(el=>el.classList.toggle('sel',el.dataset.id===id)); sPick(); }
 let fHeld=null;
 function fBindCard(el,it){
   el.addEventListener('pointerdown',e=>{ if(locked||mode!=='free') return; e.preventDefault(); ac(); try{ el.setPointerCapture(e.pointerId); }catch(_){}
@@ -2295,10 +2370,27 @@ function fPhoto(){
 // 화면 누르기: 놓기 / 지우기 / 마우스 미리보기
 let fTap=null;
 canvas.addEventListener('pointerdown',e=>{ if(mode==='free') fTap={x:e.clientX,y:e.clientY,t:performance.now()}; });
+let fDrag=null;
+canvas.addEventListener('pointerdown',e=>{
+  if(mode!=='free'||locked||!F||F.tool!=='move'||!F.sel||!e.isPrimary) return;
+  if(fPickAt(e.clientX,e.clientY)!==F.sel) return;
+  controls.enabled=false; fRecalcHM(F.sel); fDrag={e:F.sel,from:{x:F.sel.x,z:F.sel.z,y:F.sel.y,hr:F.sel.hr},moved:false,sx:e.clientX,sy:e.clientY};
+},{capture:true});
+window.addEventListener('pointermove',e=>{
+  if(!fDrag) return; if(!fDrag.moved&&Math.hypot(e.clientX-fDrag.sx,e.clientY-fDrag.sy)<8) return; fDrag.moved=true;
+  const hit=rayHit(e.clientX,e.clientY); if(hit.none) return; const en=fDrag.e, d=fDims(en);
+  let nx=Math.round(hit.gx-d.a/2), nz=Math.round(hit.gz-d.b/2); nx=Math.max(0,Math.min(FB_SIZE-d.a,nx)); nz=Math.max(0,Math.min(FB_SIZE-d.b,nz));
+  if(nx===en.x&&nz===en.z) return; en.x=nx; en.z=nz; en.y=fSettleY(en,nx,nz,d,1e9); fPosObj(en);
+});
+window.addEventListener('pointerup',()=>{
+  if(!fDrag) return; const D=fDrag; fDrag=null; controls.enabled=true; fRecalcHM();
+  if(D.moved){ const en=D.e, f=D.from; if(en.x!==f.x||en.z!==f.z||en.y!==f.y){ fHist({t:'move',e:en,from:f}); fSave(); sClick(); } fTap=null; }
+});
 canvas.addEventListener('pointerup',e=>{
   if(mode!=='free'||!fTap||locked) return; const moved=Math.hypot(e.clientX-fTap.x,e.clientY-fTap.y), dt=performance.now()-fTap.t; fTap=null;
   if(moved>10||dt>600) return; ac();
   if(F.tool==='erase'){ fRemoveAt(e.clientX,e.clientY); return; }
+  if(F.tool==='move'){ const en=fPickAt(e.clientX,e.clientY); if(en) fSelectEntry(en); else fDeselect(); return; }
   const pose=fPose(FITEM[F.item],F.hr,e.clientX,e.clientY); if(pose) fPlace(pose,F.hr); fHidePreview();
 });
 canvas.addEventListener('pointermove',e=>{ if(mode!=='free'||e.pointerType!=='mouse'||e.buttons||F.tool!=='place'||fHeld) return; fPreview(e.clientX,e.clientY); });
@@ -2306,14 +2398,18 @@ canvas.addEventListener('pointerleave',()=>{ if(mode==='free'&&!fHeld) fHidePrev
 $('fSizeBtn').onclick=e=>{ e.stopPropagation(); $('fSizeBox').classList.toggle('hidden'); fSizeUI(); };
 $('fSizeBox').querySelectorAll('button').forEach(b=>b.onclick=e=>{ e.stopPropagation(); ac(); $('fSizeBox').classList.add('hidden'); fSetSize(+b.dataset.n); });
 document.addEventListener('pointerdown',e=>{ const bx=$('fSizeBox'); if(bx&&!bx.classList.contains('hidden')&&!bx.contains(e.target)&&e.target.id!=='fSizeBtn') bx.classList.add('hidden'); });
-$('fBack').onclick=()=>{ fSave(); fHidePreview(); controls.autoRotate=false; $('free').classList.add('hidden'); F=null; showMenu(); };
-$('fTurn').onclick=()=>{ F.hr=(F.hr+1)%4; sPick(); hint(['↑ 기본 방향','→ 90° 돌림','↓ 180° 돌림','← 270° 돌림'][F.hr],900); if(F.hover&&fGhost) fGhost.rotation.y=F.hr*Math.PI/2; };
-$('fErase').onclick=()=>{ F.tool=F.tool==='erase'?'place':'erase'; $('fErase').classList.toggle('on',F.tool==='erase'); document.querySelectorAll('.fpc').forEach(el=>el.classList.toggle('sel',F.tool==='place'&&el.dataset.id===F.item)); hint(F.tool==='erase'?'지울 블록을 눌러요 🗑️':'다시 쌓기 모드예요',1500); };
+$('fBack').onclick=()=>{ fSetTool('place'); fSave(); fHidePreview(); controls.autoRotate=false; $('free').classList.add('hidden'); F=null; showMenu(); };
+$('fTurn').onclick=()=>{ if(F.tool==='move'&&F.sel){ fMoveSel('turn'); return; } F.hr=(F.hr+1)%4; sPick(); hint(['↑ 기본 방향','→ 90° 돌림','↓ 180° 돌림','← 270° 돌림'][F.hr],900); if(F.hover&&fGhost) fGhost.rotation.y=F.hr*Math.PI/2; };
+$('fErase').onclick=()=>{ fSetTool(F.tool==='erase'?'place':'erase'); hint(F.tool==='erase'?'지울 블록을 눌러요 🗑️':'다시 쌓기 모드예요',1500); };
 $('fUndo').onclick=()=>fUndo();
+$('fMove').onclick=()=>{ fSetTool(F.tool==='move'?'place':'move'); hint(F.tool==='move'?'옮길 블록을 누르고 화살표로 한 칸씩 옮기거나 끌어서 옮겨요 ✋':'다시 쌓기 모드예요',2200); };
+$('fMovePad').querySelectorAll('button').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); ac(); const d=b.dataset.d;
+  if(d==='done'){ fSetTool('place'); return; } if(!F.sel) return;
+  if(d==='del'){ fDelEntry(F.sel); return; } fMoveSel(d); });
 $('fView').onclick=()=>viewAll(true);
 $('fSpin').onclick=()=>{ controls.autoRotate=!controls.autoRotate; controls.autoRotateSpeed=1.6; $('fSpin').classList.toggle('on',controls.autoRotate); };
 $('fPhoto').onclick=()=>fPhoto();
-$('fNew').onclick=()=>{ if(!F) return; if(!confirm('지금 작품을 모두 지우고 새로 시작할까요?')) return; F.list=[]; fRebuild(); fSave(); };
+$('fNew').onclick=()=>{ if(!F) return; if(!confirm('지금 작품을 모두 지우고 새로 시작할까요?')) return; F.list=[]; F.hist=[]; fDeselect(); fRebuild(); fSave(); };
 $('fBaseBtn').onclick=()=>{ const order=['bgreen','lgray','tan','white','dgray','sand','blue']; F.base=order[(order.indexOf(F.base)+1)%order.length]; fRebuild(); fSave(); };
 $('fWhoBtn').onclick=()=>fAskName();
 $('fTitle').addEventListener('change',()=>{ F.title=$('fTitle').value.trim(); fSave(); });
