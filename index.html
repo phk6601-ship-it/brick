@@ -124,6 +124,12 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 #fColors{flex:none;display:grid;grid-template-columns:repeat(10,24px);gap:5px;align-content:center;background:rgba(255,255,255,.5);padding:6px;border-radius:14px}
 .fcol{width:24px;height:24px;border-radius:50%;border:2px solid rgba(0,0,0,.15)}
 .fcol.on{border:3px solid #2b2118;transform:scale(1.15)}
+#fSizeBox{position:absolute;right:84px;top:300px;background:#fff;border:3px solid var(--line);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 8px 24px rgba(80,50,0,.2);z-index:5}
+#fSizeBox.hidden{display:none}
+#fSizeBox b{font-size:15px;text-align:center;color:#5a3f00}
+#fSizeBox button{font-size:17px;padding:8px 16px;border-radius:12px;background:#fff7e0;border:2px solid #f0d58a;display:flex;justify-content:space-between;gap:14px;align-items:center}
+#fSizeBox button small{font-size:13px;color:#8a6d3b}
+#fSizeBox button.on{background:#e6f0ff;border-color:#2f7de1}
 #fNameBox{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(40,25,5,.35)}
 .fin{width:min(300px,80vw);font-size:20px}
 .fcard{grid-column:1/-1;display:flex;align-items:stretch;background:linear-gradient(120deg,#fffdf8,#e9f5ff)}
@@ -193,8 +199,12 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <button class="sb" id="fUndo">↶<small>되돌리기</small></button>
     <button class="sb" id="fSpin">🔄<small>360° 보기</small></button>
     <button class="sb" id="fView">🔭<small>전체 보기</small></button>
+    <button class="sb" id="fSizeBtn">📐<small>판 크기</small></button>
     <button class="sb" id="fBaseBtn">🟩<small>바닥 색</small></button>
     <button class="sb" id="fNew">🧹<small>새로 시작</small></button>
+  </div>
+  <div id="fSizeBox" class="hidden"><b>판 크기 고르기</b>
+    <button data-n="32">기본<small>32×32</small></button><button data-n="48">넓게<small>48×48</small></button><button data-n="64">아주 넓게<small>64×64</small></button><button data-n="80">최대<small>80×80</small></button>
   </div>
   <div id="fBottom">
     <div id="fCats"></div>
@@ -1170,12 +1180,15 @@ function studGeo(){
 }
 function prep(g){ if(g.index) g=g.toNonIndexed(); for(const k of Object.keys(g.attributes)) if(k!=='position'&&k!=='normal') g.deleteAttribute(k); if(!g.attributes.normal) g.computeVertexNormals(); return g; }
 function studAt(x,y,z){ return studGeo().clone().translate(x,y,z); }
+let STUD_LO=null;
+function studLo(){ if(STUD_LO) return STUD_LO; const side=new THREE.CylinderGeometry(STUD_R,STUD_R,STUD_H,8,1,true).translate(0,STUD_H/2,0); const top=new THREE.CircleGeometry(STUD_R,8).rotateX(-Math.PI/2).translate(0,STUD_H,0); return STUD_LO=mergeGeometries([prep(side),prep(top)]); }
 function mergeAll(list){ return mergeGeometries(list.map(prep)); }
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 
 function gBox(a,b,h,studs){
   const H=h*P, parts=[new THREE.BoxGeometry(a-GAP,H-0.006,b-GAP).translate(0,H/2,0)];
-  if(studs) for(let i=0;i<a;i++)for(let j=0;j<b;j++) parts.push(studAt(i+.5-a/2,H,j+.5-b/2));
+  const lo=a*b>1100&&mode==='free', sg=lo?studLo():null;
+  if(studs) for(let i=0;i<a;i++)for(let j=0;j<b;j++) parts.push(lo?sg.clone().translate(i+.5-a/2,H,j+.5-b/2):studAt(i+.5-a/2,H,j+.5-b/2));
   return mergeAll(parts);
 }
 function gSlope(w,d,h){
@@ -2080,7 +2093,7 @@ function initTeacher(){
 /* =========================================================
    🏗️ 자유 건축 (미술 수행평가)
    ========================================================= */
-const FB_SIZE=32;
+let FB_SIZE=32; const FB_SIZES=[32,48,64,80];
 const g2=.02;
 /* --- 창문·문 --- */
 function fWin(c,a,hh,cols){ const H=hh*P, o={[c]:[],tclear:[]};
@@ -2167,18 +2180,28 @@ function mkFreeP(it,c){
 let F=null;
 const FKEY=SKEY+'free';
 function fLoad(){ try{ return JSON.parse(localStorage.getItem(FKEY)||'null'); }catch(e){ return null; } }
-function fSave(){ if(!F) return; try{ localStorage.setItem(FKEY,JSON.stringify({name:F.name,title:F.title,base:F.base,list:F.list})); $('fSaved').textContent='💾 저장됨'; }catch(e){ $('fSaved').textContent='⚠️ 저장 실패'; } }
+function fSave(){ if(!F) return; try{ localStorage.setItem(FKEY,JSON.stringify({name:F.name,title:F.title,base:F.base,size:FB_SIZE,list:F.list})); $('fSaved').textContent='💾 저장됨'; }catch(e){ $('fSaved').textContent='⚠️ 저장 실패'; } }
 function openFree(){
   const sv=fLoad()||{name:'',title:'',base:'bgreen',list:[]};
   clearRoot(); mode='free';
+  FB_SIZE=FB_SIZES.includes(sv.size)?sv.size:32;
   F={name:sv.name,title:sv.title,base:sv.base||'bgreen',list:sv.list||[],objs:[],cat:'brick',item:'b24',color:'red',hr:0,tool:'place',hover:null};
   S={m:{cx:FB_SIZE/2,cz:FB_SIZE/2,span:FB_SIZE,maxY:12,tilt:null},hm:new Map(),hmMax:1,rot:{}};
   $('menu').classList.add('hidden'); $('free').classList.remove('hidden');
-  sun.position.set(30,52,36); sun.target.position.set(0,0,0); Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:.5,far:160}); sun.shadow.camera.updateProjectionMatrix();
+  fSun();
   fRebuild(); fRenderCats(); fRenderParts(); fRenderColors(); fUpdateTop();
   viewAll(false);
   if(!F.name) fAskName(); else hint('부품을 끌어다 놓거나, 고른 뒤 바닥을 눌러 쌓아요 🏗️',3500);
 }
+function fSun(){ const k=FB_SIZE/32; sun.position.set(30*k,52*k,36*k); sun.target.position.set(0,0,0); const r=FB_SIZE*.85; Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:.5,far:200*k}); sun.shadow.camera.updateProjectionMatrix(); controls.maxDistance=Math.max(110,FB_SIZE*2.6); }
+function fSetSize(n){
+  if(!F||n===FB_SIZE) return; const d=(n-FB_SIZE)/2;
+  if(d<0){ for(const e of F.list){ const p=mkFreeP(FITEM[e.id]||{},e.c); let [a,b]=canonDims(p); if(e.hr%2)[a,b]=[b,a]; if(e.x+d<0||e.z+d<0||e.x+d+a>n||e.z+d+b>n){ toast('블록이 판 밖으로 나가서 줄일 수 없어요. 가장자리 블록을 먼저 지워 주세요.',false,2600); return; } } }
+  for(const e of F.list){ e.x+=d; e.z+=d; }
+  FB_SIZE=n; S.m.cx=S.m.cz=n/2; S.m.span=n; fSun(); fRebuild(); fSave(); viewAll(true); fSizeUI();
+  toast(`판 크기: ${n}×${n} 📐`,true,1300);
+}
+function fSizeUI(){ const box=$('fSizeBox'); if(!box) return; box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.n===FB_SIZE)); }
 function fBaseP(){ const p={t:'base',sx:FB_SIZE,sz:FB_SIZE,h:1,c:F.base,x:0,z:0,y:0,rot:0}; const inf=partInfo(p); p.gk=inf.k; p.key=inf.k+'|'+p.c; return p; }
 function fRebuild(){
   for(const o of F.objs) o.parent&&o.parent.remove(o); F.objs=[]; if(F.baseObj) root.remove(F.baseObj);
@@ -2280,6 +2303,9 @@ canvas.addEventListener('pointerup',e=>{
 });
 canvas.addEventListener('pointermove',e=>{ if(mode!=='free'||e.pointerType!=='mouse'||e.buttons||F.tool!=='place'||fHeld) return; fPreview(e.clientX,e.clientY); });
 canvas.addEventListener('pointerleave',()=>{ if(mode==='free'&&!fHeld) fHidePreview(); });
+$('fSizeBtn').onclick=e=>{ e.stopPropagation(); $('fSizeBox').classList.toggle('hidden'); fSizeUI(); };
+$('fSizeBox').querySelectorAll('button').forEach(b=>b.onclick=e=>{ e.stopPropagation(); ac(); $('fSizeBox').classList.add('hidden'); fSetSize(+b.dataset.n); });
+document.addEventListener('pointerdown',e=>{ const bx=$('fSizeBox'); if(bx&&!bx.classList.contains('hidden')&&!bx.contains(e.target)&&e.target.id!=='fSizeBtn') bx.classList.add('hidden'); });
 $('fBack').onclick=()=>{ fSave(); fHidePreview(); controls.autoRotate=false; $('free').classList.add('hidden'); F=null; showMenu(); };
 $('fTurn').onclick=()=>{ F.hr=(F.hr+1)%4; sPick(); hint(['↑ 기본 방향','→ 90° 돌림','↓ 180° 돌림','← 270° 돌림'][F.hr],900); if(F.hover&&fGhost) fGhost.rotation.y=F.hr*Math.PI/2; };
 $('fErase').onclick=()=>{ F.tool=F.tool==='erase'?'place':'erase'; $('fErase').classList.toggle('on',F.tool==='erase'); document.querySelectorAll('.fpc').forEach(el=>el.classList.toggle('sel',F.tool==='place'&&el.dataset.id===F.item)); hint(F.tool==='erase'?'지울 블록을 눌러요 🗑️':'다시 쌓기 모드예요',1500); };
