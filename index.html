@@ -143,6 +143,21 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 #fMovePad .mpr{display:flex;gap:6px}
 #fMovePad .mpr button{font-size:15px;padding:7px 10px;border-radius:12px;background:#fff0ee;border:2px solid #f3b2a8}
 #fMovePad .mpr .ok{background:#e9f9e4;border-color:#9bd68a}
+#fWorksBox{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(40,25,5,.35)}
+#fWorksBox.hidden{display:none}
+.wbox{width:min(860px,94vw);max-height:88vh;display:flex;flex-direction:column}
+.wbox h2 small{font-size:15px;color:#8a6d3b}
+#fWorksList{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;overflow-y:auto;padding:4px;margin:6px 0 10px;min-height:120px}
+.wcard{position:relative;background:#fffaf0;border:3px solid #f0dcae;border-radius:16px;padding:6px;cursor:pointer;text-align:left}
+.wcard.cur{border-color:#2f7de1;background:#eef5ff}
+.wth{height:104px;border-radius:10px;overflow:hidden;background:#fdf0d2;display:flex;align-items:center;justify-content:center;font-size:44px}
+.wth img{width:100%;height:100%;object-fit:cover}
+.wnm{font-size:17px;margin:6px 4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wmeta{font-size:13px;color:#8a6d3b;margin:2px 4px}
+.wbadge{position:absolute;top:10px;left:10px;background:#2f7de1;color:#fff;font-size:12px;padding:3px 8px;border-radius:10px}
+.wdel{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.fworks{padding:10px 14px;font-size:17px;white-space:nowrap;background:#fff;border:3px solid var(--line)}
+@media (max-width:900px){ .ftitle{width:150px;font-size:16px} .fworks,.fphoto{padding:8px 10px;font-size:15px} .top .ttl span{white-space:nowrap} }
 #fSignBox{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(40,25,5,.35)}
 #fSignBox.hidden{display:none}
 #fSignTxt{font-family:inherit;font-size:24px;line-height:1.35;width:min(380px,80vw);padding:12px;border-radius:14px;border:4px solid #8a5f2e;background:repeating-linear-gradient(180deg,#c99a5e 0 34px,#b98a50 34px 36px);color:#1d140b;text-align:center;resize:none}
@@ -151,7 +166,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .fcard{grid-column:1/-1;display:flex;align-items:stretch;background:linear-gradient(120deg,#fffdf8,#e9f5ff)}
 .fcard .fthumb{width:min(190px,32vw);display:flex;align-items:center;justify-content:center;font-size:70px;background:repeating-linear-gradient(45deg,#ffe08a 0 14px,#ffd25e 14px 28px)}
 .fcard .nm{font-size:27px}
-@media (max-width:900px){ .frow{flex-direction:column;gap:6px} #fColors{grid-template-columns:repeat(20,1fr);gap:4px} .fcol{width:100%;height:auto;aspect-ratio:1} }
+.fcard .fthumb img{width:100%;height:100%;object-fit:cover}
+@media (max-width:900px){ .frow{flex-wrap:wrap;gap:6px} #fParts{flex:1 1 0} .fsc{height:auto} #fColors{flex-basis:100%;order:3;grid-template-columns:repeat(20,1fr);gap:4px} .fcol{width:100%;height:auto;aspect-ratio:1} }
 @media (max-width:500px){ #fColors{grid-template-columns:repeat(5,22px)} .fcol{width:22px;height:22px} .ftitle{display:none} }
 /* ---------- 잠금 / 선생님 ---------- */
 #lock{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(32,24,16,.78);backdrop-filter:blur(8px);color:#fff;text-align:center;padding:20px}
@@ -207,6 +223,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <button class="ib" id="fBack" title="메뉴">←</button>
     <div class="ttl"><b>🏗️ 자유 건축</b><span><button id="fWhoBtn" class="fwho">👤 <span id="fWho"></span></button> · <span id="fCount"></span> · <span id="fSaved">💾 저장됨</span></span></div>
     <input id="fTitle" class="ftitle" placeholder="✏️ 작품 이름" maxlength="20">
+    <button class="btn fworks" id="fWorks">📁 내 작품</button>
     <button class="btn main fphoto" id="fPhoto">📸 사진 저장</button>
   </div>
   <div class="side fside">
@@ -218,7 +235,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <button class="sb" id="fView">🔭<small>전체 보기</small></button>
     <button class="sb" id="fSizeBtn">📐<small>판 크기</small></button>
     <button class="sb" id="fBaseBtn">🟩<small>바닥 색</small></button>
-    <button class="sb" id="fNew">🧹<small>새로 시작</small></button>
+    <button class="sb" id="fNew">➕<small>새 작품</small></button>
   </div>
   <div id="fSizeBox" class="hidden"><b>판 크기 고르기</b>
     <button data-n="32">기본<small>32×32</small></button><button data-n="48">넓게<small>48×48</small></button><button data-n="64">아주 넓게<small>64×64</small></button><button data-n="80">최대<small>80×80</small></button>
@@ -234,6 +251,11 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <div class="frow"><button class="fsc" id="fScL">◀</button><div id="fParts"></div><button class="fsc" id="fScR">▶</button><div id="fColors"></div></div>
   </div>
 </section>
+<div id="fWorksBox" class="hidden"><div class="dbox wbox">
+  <h2>📁 내 작품 <small id="fWorksN"></small></h2><p>이 태블릿에 저장된 작품이에요. 눌러서 이어 만들 수 있어요.</p>
+  <div id="fWorksList"></div>
+  <div class="btns"><button class="btn" id="fWorksClose">닫기</button><button class="btn main" id="fWorksNew">➕ 새 작품 만들기</button></div>
+</div></div>
 <div id="fSignBox" class="hidden"><div class="dbox">
   <div class="tro">🪧</div><h2>표지판에 글 쓰기</h2><p>최대 4줄까지 쓸 수 있어요 (엔터로 줄 바꾸기)</p>
   <textarea id="fSignTxt" rows="4" maxlength="80" placeholder="예: 우리 집&#10;어서 오세요!"></textarea>
@@ -323,6 +345,9 @@ const COL = {
   dtan:{h:0xa8977a}, rbrown:{h:0x6b3a22}, green:{h:0x2b7a3d}, bgreen:{h:0x5aae43}, teal:{h:0x0f9a8f},
   gold:{h:0xd8a940,metal:1}, chrome:{h:0xd5dade,metal:1}, eiffel:{h:0x8f6b45}, desert:{h:0xd8b46e},
   sand:{h:0xcdb489}, road:{h:0x4b4f55},
+  fdbun:{h:0xd8954a}, fdpatty:{h:0x5a3420}, fdcheese:{h:0xf5c518}, fdlettuce:{h:0x6cc04a}, fdtomato:{h:0xe2412e}, fdcrust:{h:0xdf9f55},
+  fdsauce:{h:0xc93a24}, fdmozz:{h:0xf8dc78}, fdpep:{h:0xa52a22}, fdrind:{h:0x2e8b3a}, fdmelon:{h:0xf2525e}, fdcone:{h:0xd9a35f}, fdsponge:{h:0xf3d6a0},
+  fddough:{h:0xd99a52}, fdeggw:{h:0xfbfbf4}, fdyolk:{h:0xffb21c}, fdfries:{h:0xf7cf4a},
   oakw:{h:0xb98a50}, oakd:{h:0x6a4a2a}, chain:{h:0x3d4148}, lime:{h:0xa5ca18}, purple:{h:0x7a4fb5}, twater:{h:0x4fb3e8,t:.65}, tblue:{h:0x4aa8ff,t:.85,glow:.5},
   rock1:{h:0x6c675f}, rock2:{h:0x877c6b}, rock3:{h:0x585b5f},
   brickred:{h:0x9b4a35}, brickred2:{h:0x86402e},
@@ -1566,7 +1591,7 @@ let camTween=null;
 
 function showMenu(){
   mode='menu'; S=null; clearRoot();
-  ['hud','done','show','showName','free','fNameBox','fSignBox'].forEach(id=>$(id).classList.add('hidden'));
+  ['hud','done','show','showName','free','fNameBox','fSignBox','fWorksBox'].forEach(id=>$(id).classList.add('hidden'));
   $('menu').classList.remove('hidden'); renderMenu();
 }
 function clearRoot(){ while(root.children.length) root.remove(root.children[0]); anims.length=0; held&&cancelDrag(); }
@@ -1574,8 +1599,9 @@ function clearRoot(){ while(root.children.length) root.remove(root.children[0]);
 function renderMenu(){
   const g=$('grid'); g.innerHTML='';
   const dm=doneMap(); let doneN=0;
-  { const fs=fLoad(); const n=fs&&fs.list?fs.list.length:0; const fc=document.createElement('div'); fc.className='card fcard';
-    fc.innerHTML=`<div class="fthumb">🏗️</div><div class="info"><div class="nm">자유 건축</div><div class="meta"><span>🎨 미술 수행평가 · 나만의 건축물</span></div><div class="ptext">${n?`블록 ${n}개 쌓는 중${fs.name?' · '+fs.name:''}${fs.title?' · 「'+fs.title+'」':''}`:'브릭·창문·문·가구·화분으로 마음껏 지어요'}</div></div>`;
+  { const wx=wIdx(); const nW=wx.items.filter(i=>i.n>0).length; const cur=wx.items.find(i=>i.id===wx.cur); let th=''; try{ th=wx.cur&&localStorage.getItem(WTHUMB(wx.cur))||''; }catch(_){}
+    const fc=document.createElement('div'); fc.className='card fcard';
+    fc.innerHTML=`<div class="fthumb">${th?`<img src="${th}" alt="">`:'🏗️'}</div><div class="info"><div class="nm">자유 건축</div><div class="meta"><span>🎨 미술 수행평가 · 나만의 건축물</span></div><div class="ptext">${nW?`📁 저장한 작품 ${nW}개${wx.name?' · '+wx.name:''}${cur&&cur.title?' · 최근 「'+cur.title+'」':''}`:'브릭·창문·문·가구·음식·표지판으로 마음껏 지어요'}</div></div>`;
     fc.onclick=()=>{ ac(); openFree(); }; g.appendChild(fc); }
   MODELS.forEach(def=>{
     const m=prepareModel(def), sv=loadSave(m), done=!!dm[def.id];
@@ -2176,6 +2202,32 @@ function fAwning(c){ const o={[c]:[],white:[]}; for(let i=0;i<8;i++){ const x0=-
   o[c].push(U.box(-2,.35,.95,2,.6,1.0)); o.white.push(U.box(-1.95,1.0,-1,1.95,1.2,-.85)); return U.out(o); }
 function fSign(c){ return U.out({[c]:[U.box(-1.45,.35,-.08,1.45,1.55,.08)],white:[U.box(-1.3,.5,.08,1.3,1.4,.1)],rbrown:[U.box(-1.2,0,-.06,-1.05,.35,.06),U.box(1.05,0,-.06,1.2,.35,.06)]}); }
 
+/* --- 음식 블록 --- */
+function sph(x,y,z,r,sy=1,seg=14){ return new THREE.SphereGeometry(r,seg,Math.max(6,seg/2|0)).scale(1,sy,1).translate(x,y,z); }
+function halfSph(x,y,z,r,sy=1){ return new THREE.SphereGeometry(r,18,8,0,Math.PI*2,0,Math.PI/2).scale(1,sy,1).translate(x,y,z); }
+function fdCake(c){ const o={fdsponge:[U.cyl(0,0,0,.9,.45,24),U.cyl(0,.57,0,.9,.4,24)],[c]:[U.cyl(0,.45,0,.93,.12,24),U.cyl(0,.97,0,.94,.12,24)],red:[],white:[U.cyl(0,1.09,0,.06,.38,8)],yellow:[sph(0,1.56,0,.07,1.5,8)]};
+  for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; o.red.push(sph(Math.cos(a)*.68,1.17,Math.sin(a)*.68,.1,1,10)); } return U.out(o); }
+function fdBurger(){ const o={fdbun:[U.cyl(0,0,0,.85,.3,22),halfSph(0,.78,0,.9,.72)],fdpatty:[U.cyl(0,.3,0,.92,.25,22)],fdcheese:[U.box(-.82,.55,-.82,.82,.61,.82).rotateY(Math.PI/4)],fdlettuce:[U.cyl(0,.6,0,.98,.08,22)],fdtomato:[U.cyl(0,.68,0,.82,.1,22)],white:[]};
+  for(let i=0;i<9;i++){ const a=i*2.4, r=.25+(i%3)*.17; o.white.push(U.box(-.05,0,-.025,.05,.04,.025).rotateY(a).translate(Math.cos(a)*r,1.4-r*r*.6,Math.sin(a)*r)); } return U.out(o); }
+function fdPizza(){ const o={fdcrust:[U.cyl(0,0,0,.95,.18,28)],fdsauce:[U.cyl(0,.18,0,.86,.03,28)],fdmozz:[U.cyl(0,.2,0,.8,.03,28)],fdpep:[],leaf:[]};
+  [[0,0],[.45,.2],[-.4,.3],[.1,-.5],[-.3,-.35],[.45,-.3],[-.05,.55]].forEach(([x,z],i)=>o.fdpep.push(U.cyl(x,.22,z,.13,.03,12)));
+  [[.25,.45],[-.55,0],[.6,0],[-.15,-.15]].forEach(([x,z])=>o.leaf.push(U.box(-.06,0,-.04,.06,.02,.04).translate(x,.25,z))); return U.out(o); }
+function fdDonut(c){ const o={fddough:[U.tor(.52,.3,Math.PI*2,10,24).rotateX(Math.PI/2).scale(1,.85,1).translate(0,.26,0)],[c]:[U.tor(.52,.27,Math.PI*2,10,24).rotateX(Math.PI/2).scale(1,.5,1).translate(0,.4,0)],white:[],yellow:[],teal:[]};
+  const cs=['white','yellow','teal']; for(let i=0;i<14;i++){ const a=i*2.1, r=.52+((i*7)%5-2)*.05; o[cs[i%3]].push(U.box(-.06,0,-.015,.06,.03,.015).rotateY(a*1.7).translate(Math.cos(a)*r,.53,Math.sin(a)*r)); } return U.out(o); }
+function fdIce(c){ return U.out({fdcone:[U.cyl(0,0,0,.03,1.0,14,.3)],[c]:[sph(0,1.18,0,.33)],white:[sph(0,1.58,0,.27)],red:[sph(0,1.88,0,.08,1,10)]}); }
+function fdApple(c){ return U.out({[c]:[sph(0,.37,0,.38,.92,18)],rbrown:[U.cyl(0,.68,0,.03,.18,6)],leaf:[U.hull([[.02,.8,0],[.22,.88,.05],[.15,.8,-.04],[.3,.84,0]])]}); }
+function fdMelon(){ const half=r=>{ const sh=new THREE.Shape(); sh.moveTo(-r,0); sh.lineTo(r,0); sh.absarc(0,0,r,0,Math.PI,false); return sh; };
+  const o={fdrind:[U.ext(half(.95),.46).translate(0,0,-.23)],fdmelon:[U.ext(half(.82),.5).translate(0,.0,-.25)],black:[]};
+  [[-.4,.25],[0,.45],[.4,.25],[-.2,.6],[.2,.62],[0,.2]].forEach(([x,y])=>{ o.black.push(U.box(x-.04,y-.06,.25,x+.04,y+.06,.27)); o.black.push(U.box(x-.04,y-.06,-.27,x+.04,y+.06,-.25)); }); return U.out(o); }
+function fdBread(){ return U.out({fdcrust:[U.box(-.9,0,-.38,.9,.6,.38),new THREE.CylinderGeometry(.4,.4,1.8,18).rotateZ(Math.PI/2).scale(1,.65,1).translate(0,.6,0)],sandlight:[U.box(.9,.03,-.33,.92,.58,.33)]}); }
+function fdEgg(){ const pts=[]; for(let i=0;i<14;i++){ const a=i/14*Math.PI*2, r=.72+Math.sin(i*2.3)*.12; pts.push([Math.cos(a)*r,0,Math.sin(a)*r],[Math.cos(a)*r*.96,.07,Math.sin(a)*r*.96]); }
+  return U.out({fdeggw:[U.hull(pts)],fdyolk:[halfSph(.12,.07,.08,.3,.6)]}); }
+function fdDrink(c){ return U.out({[c]:[U.cyl(0,0,0,.26,1.0,16,.33)],white:[U.cyl(0,1.0,0,.36,.08,16),U.cyl(0,.35,0,.31,.25,16,.315)],red:[U.cyl(.1,1.05,0,.035,.48,8)]}); }
+function fdCarrot(){ const o={orange:[U.cyl(0,0,0,.02,1.1,12,.2)],leaf:[],leaf2:[]}; for(let i=0;i<4;i++){ const a=i/4*Math.PI*2; (i%2?o.leaf:o.leaf2).push(U.beam(U.v(0,1.08,0),U.v(Math.cos(a)*.15,1.5,Math.sin(a)*.15),.07,.04)); } return U.out(o); }
+function fdFries(){ const o={red:[U.hull([[-.28,0,-.2],[.28,0,-.2],[-.28,0,.2],[.28,0,.2],[-.36,.75,-.24],[.36,.75,-.24],[-.36,.75,.24],[.36,.75,.24]])],fdfries:[],yellow:[U.box(-.12,.25,.22,.12,.5,.25)]};
+  for(let i=0;i<9;i++){ const x=-.24+(i%5)*.12, z=i<5?-.06:.08; o.fdfries.push(U.box(-.04,0,-.04,.04,.6,.04).rotateZ((i%3-1)*.12).translate(x,.55+(i%4)*.06,z)); } return U.out(o); }
+function fdPlate(c){ return U.out({[c]:[U.cyl(0,0,0,.6,.12,26,.95)]}); }
+
 /* --- 글 쓰는 나무 표지판 (네모난 픽셀 나무 느낌) --- */
 function mcStand(){ return U.out({oakd:[U.box(-.11,0,-.11,.11,1.6,.11)],oakw:[U.box(-1.3,1.5,-.09,1.3,2.8,.09)]}); }
 function mcWall(){ return U.out({oakw:[U.box(-1.3,0,-.5,1.3,1.2,-.32)]}); }
@@ -2217,6 +2269,7 @@ const FCATS=[
  {id:'round',name:'둥근·기둥',items:[{id:'r11',t:'round',s:1,h:3,label:'둥근 1×1'},{id:'r22',t:'round',s:2,h:3,label:'둥근 2×2'},{id:'r16',t:'round',s:1,h:9,label:'긴 기둥'},{id:'rp2',t:'round',s:2,h:1,label:'둥근 판'},{id:'rp4',t:'round',s:4,h:1,label:'큰 둥근 판'},{id:'c11',t:'cone',s:1,h:3,rt:.12,label:'작은 원뿔'},{id:'a14',t:'arch',len:4,label:'1×4 아치'},{id:'a16',t:'arch',len:6,label:'1×6 아치'}]},
  {id:'win',name:'창문·문',items:[{id:'w12',t:'custom',a:2,b:1,h:6,label:'작은 창문',make:c=>fWin(c,2,6,1),colorable:1,def:'white'},{id:'w14',t:'custom',a:4,b:1,h:9,label:'큰 창문',make:c=>fWin(c,4,9,2),colorable:1,def:'white'},{id:'w13',t:'custom',a:3,b:1,h:6,label:'가로 창문',make:c=>fWin(c,3,6,3),colorable:1,def:'white'},{id:'wa',t:'custom',a:2,b:1,h:9,label:'아치 창문',make:fArchWin,colorable:1,def:'white'},{id:'door',t:'custom',a:4,b:1,h:15,label:'문',make:fDoor,colorable:1,def:'rbrown'},{id:'glass',t:'brick',a:1,b:2,fixed:'tclear',label:'유리 블록'}]},
  {id:'furn',name:'가구',items:[{id:'bed1',t:'custom',a:2,b:4,h:3,label:'1인 침대',make:c=>fBed(c,2),colorable:1,def:'blue'},{id:'bed2',t:'custom',a:4,b:4,h:3,label:'2인 침대',make:c=>fBed(c,4),colorable:1,def:'pink'},{id:'sofa',t:'custom',a:4,b:2,h:3,label:'소파',make:fSofa,colorable:1,def:'teal'},{id:'table',t:'custom',a:2,b:2,h:3,label:'식탁',make:fTable,colorable:1,def:'rbrown'},{id:'chair',t:'custom',a:1,b:1,h:4,label:'의자',make:fChair,colorable:1,def:'red'},{id:'desk',t:'custom',a:3,b:2,h:3,label:'책상',make:fDesk,colorable:1,def:'tan'},{id:'shelf',t:'custom',a:2,b:1,h:8,label:'책장',make:fShelf,colorable:0},{id:'lamp',t:'custom',a:1,b:1,h:5,label:'스탠드',make:fLamp,colorable:1,def:'yellow'},{id:'tv',t:'custom',a:3,b:1,h:5,label:'텔레비전',make:fTV,colorable:0},{id:'fridge',t:'custom',a:2,b:2,h:10,label:'냉장고',make:fFridge,colorable:1,def:'white'},{id:'kitchen',t:'custom',a:2,b:2,h:3,label:'싱크대',make:fKitchen,colorable:1,def:'white'},{id:'bath',t:'custom',a:2,b:4,h:2,label:'욕조',make:fBath,colorable:0},{id:'toilet',t:'custom',a:1,b:1,h:3,label:'변기',make:fToilet,colorable:1,def:'white'},{id:'piano',t:'custom',a:4,b:2,h:4,label:'피아노',make:fPiano,colorable:0}]},
+ {id:'food',name:'🍔 음식',items:[{id:'plate',t:'custom',a:2,b:2,h:1,label:'접시',make:fdPlate,colorable:1,def:'white'},{id:'cake',t:'custom',a:2,b:2,h:4,label:'케이크',make:fdCake,colorable:1,def:'pink'},{id:'burger',t:'custom',a:2,b:2,h:4,label:'햄버거',make:fdBurger,colorable:0},{id:'pizza',t:'custom',a:2,b:2,h:1,label:'피자',make:fdPizza,colorable:0},{id:'fries',t:'custom',a:1,b:1,h:3,label:'감자튀김',make:fdFries,colorable:0},{id:'donut',t:'custom',a:2,b:2,h:2,label:'도넛',make:fdDonut,colorable:1,def:'pink'},{id:'icecream',t:'custom',a:1,b:1,h:5,label:'아이스크림',make:fdIce,colorable:1,def:'pink'},{id:'drink',t:'custom',a:1,b:1,h:4,label:'음료수',make:fdDrink,colorable:1,def:'orange'},{id:'bread',t:'custom',a:2,b:1,h:3,label:'식빵',make:fdBread,colorable:0},{id:'egg',t:'custom',a:2,b:2,h:1,label:'계란프라이',make:fdEgg,colorable:0},{id:'apple',t:'custom',a:1,b:1,h:2,label:'사과',make:fdApple,colorable:1,def:'red'},{id:'melon',t:'custom',a:2,b:1,h:3,label:'수박 조각',make:fdMelon,colorable:0},{id:'carrot',t:'custom',a:1,b:1,h:4,label:'당근',make:fdCarrot,colorable:0}]},
  {id:'signs',name:'✏️ 표지판',items:[{id:'mcstand',t:'custom',a:3,b:1,h:7,label:'나무 표지판',make:mcStand,colorable:0,sign:1},{id:'mcwall',t:'custom',a:3,b:1,h:3,label:'벽 표지판',make:mcWall,colorable:0,sign:1,wall:1},{id:'mchang',t:'custom',a:3,b:1,h:8,label:'걸이 표지판',make:mcHang,colorable:0,sign:1},{id:'mcbig',t:'custom',a:5,b:1,h:10,label:'큰 표지판',make:mcBig,colorable:0,sign:1}]},
  {id:'deco',name:'화분·꾸미기',items:[{id:'pot',t:'custom',a:1,b:1,h:4,label:'꽃 화분',make:fPot,colorable:1,def:'red'},{id:'bigplant',t:'custom',a:2,b:2,h:8,label:'큰 화분',make:fBigPlant,colorable:1,def:'white'},{id:'flower',t:'custom',a:1,b:1,h:2,label:'꽃',make:fFlower,colorable:1,def:'pink'},{id:'bush',t:'custom',a:2,b:2,h:3,label:'덤불',make:fBush,colorable:1,def:'leaf'},{id:'tree',t:'custom',a:2,b:2,h:14,label:'나무',make:fTree,colorable:1,def:'leaf'},{id:'fence',t:'custom',a:4,b:1,h:3,label:'울타리',make:fFence,colorable:1,def:'white'},{id:'bench',t:'custom',a:3,b:1,h:3,label:'벤치',make:fBench,colorable:1,def:'rbrown'},{id:'lamppost',t:'custom',a:1,b:1,h:12,label:'가로등',make:fLampPost,colorable:0},{id:'mailbox',t:'custom',a:1,b:1,h:5,label:'우체통',make:fMailbox,colorable:1,def:'red'},{id:'awning',t:'custom',a:4,b:2,h:4,label:'가게 차양',make:fAwning,colorable:1,def:'red'},{id:'sign',t:'custom',a:3,b:1,h:4,label:'간판',make:fSign,colorable:1,def:'blue'}]}
 ];
@@ -2240,12 +2293,57 @@ function mkFreeP(it,c){
 let F=null;
 const FKEY=SKEY+'free';
 function fLoad(){ try{ return JSON.parse(localStorage.getItem(FKEY)||'null'); }catch(e){ return null; } }
-function fSave(){ if(!F) return; try{ localStorage.setItem(FKEY,JSON.stringify({name:F.name,title:F.title,base:F.base,size:FB_SIZE,list:F.list})); $('fSaved').textContent='💾 저장됨'; }catch(e){ $('fSaved').textContent='⚠️ 저장 실패'; } }
-function openFree(){
-  const sv=fLoad()||{name:'',title:'',base:'bgreen',list:[]};
-  clearRoot(); mode='free';
+/* 작품 여러 개 저장: 목록(작은 것) + 작품별 데이터 + 작품별 미리보기 */
+const WIDX=SKEY+'fwidx', WDATA=id=>SKEY+'fw:'+id, WTHUMB=id=>SKEY+'fwt:'+id, W_MAX=30;
+function wSaveIdx(x){ localStorage.setItem(WIDX,JSON.stringify(x)); }
+function wIdx(){ try{ let x=JSON.parse(localStorage.getItem(WIDX)||'null');
+    if(!x){ x={cur:null,name:'',items:[]}; const old=fLoad();
+      if(old&&((old.list&&old.list.length)||old.name)){ const id='w'+Date.now().toString(36); localStorage.setItem(WDATA(id),JSON.stringify({title:old.title||'',base:old.base||'bgreen',size:old.size||32,list:old.list||[]})); x={cur:id,name:old.name||'',items:[{id,title:old.title||'',n:(old.list||[]).length,t:Date.now()}]}; }
+      wSaveIdx(x); }
+    return x; }catch(e){ return {cur:null,name:'',items:[]}; } }
+function wLoad(id){ try{ return JSON.parse(localStorage.getItem(WDATA(id))||'null'); }catch(e){ return null; } }
+function wNew(x){ const id='w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); x.items.unshift({id,title:'',n:0,t:Date.now()}); x.cur=id; localStorage.setItem(WDATA(id),JSON.stringify({title:'',base:'bgreen',size:32,list:[]})); wSaveIdx(x); return id; }
+function fSave(){ if(!F||!F.wid) return;
+  try{ localStorage.setItem(WDATA(F.wid),JSON.stringify({title:F.title||'',base:F.base,size:FB_SIZE,list:F.list}));
+    const x=wIdx(); let it=x.items.find(i=>i.id===F.wid); if(!it){ it={id:F.wid}; x.items.unshift(it); }
+    Object.assign(it,{title:F.title||'',n:F.list.length,t:Date.now()}); x.cur=F.wid; x.name=F.name||x.name||''; wSaveIdx(x);
+    $('fSaved').textContent='💾 저장됨'; }
+  catch(e){ $('fSaved').textContent='⚠️ 저장 공간 부족'; toast('태블릿 저장 공간이 꽉 찼어요. 📁 내 작품에서 안 쓰는 작품을 지워 주세요.',false,3000); } }
+function fCaptureThumb(){ if(!F||!F.wid) return; try{
+  fHidePreview(); const sm=fSelMesh; if(sm) sm.visible=false; renderer.render(scene,camera); if(sm) sm.visible=true;
+  const src=renderer.domElement, W=240, H=160, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+  g.fillStyle='#fdf0d2'; g.fillRect(0,0,W,H); const sr=src.width/src.height, k=sr>W/H?H/src.height:W/src.width; const sw=W/k, sh=H/k;
+  g.drawImage(src,(src.width-sw)/2,(src.height-sh)/2,sw,sh,0,0,W,H); localStorage.setItem(WTHUMB(F.wid),c.toDataURL('image/jpeg',.72)); }catch(e){} }
+function fSwitchWork(id){ if(F&&F.wid===id){ $('fWorksBox').classList.add('hidden'); return; } fCaptureThumb(); fSave(); fSetTool('place'); openFree(id); $('fWorksBox').classList.add('hidden'); const it=wIdx().items.find(i=>i.id===id); toast(`「${it&&it.title||'이름 없는 작품'}」 열었어요 📂`,true,1500); }
+function fNewWork(){
+  const x=wIdx(); if(x.items.length>=W_MAX){ toast(`작품은 ${W_MAX}개까지 저장돼요. 📁 내 작품에서 안 쓰는 작품을 지워 주세요.`,false,3000); return; }
+  if(F&&F.list.length===0&&!F.title){ toast('지금 작품이 비어 있어요. 여기서 바로 만들면 돼요!',true,1800); $('fWorksBox').classList.add('hidden'); return; }
+  fCaptureThumb(); fSave(); fSetTool('place'); const id=wNew(wIdx()); openFree(id); $('fWorksBox').classList.add('hidden');
+  toast('새 작품을 시작해요! 앞 작품은 📁 내 작품에 저장돼 있어요 ✨',true,2600); setTimeout(()=>{ try{ $('fTitle').focus(); }catch(_){} },400);
+}
+function fDeleteWork(id){
+  const x=wIdx(), it=x.items.find(i=>i.id===id); if(!it) return;
+  if(!confirm(`「${it.title||'이름 없는 작품'}」(블록 ${it.n}개)을 지울까요?\n지우면 되돌릴 수 없어요.`)) return;
+  x.items=x.items.filter(i=>i.id!==id); try{ localStorage.removeItem(WDATA(id)); localStorage.removeItem(WTHUMB(id)); }catch(_){}
+  if(F&&F.wid===id){ F.wid=null; if(x.items.length){ x.cur=x.items[0].id; wSaveIdx(x); openFree(x.cur); } else { wSaveIdx(x); openFree(wNew(x)); } } else wSaveIdx(x);
+  fRenderWorks();
+}
+function fOpenWorks(){ fCaptureThumb(); fSave(); fRenderWorks(); $('fWorksBox').classList.remove('hidden'); }
+function fRenderWorks(){
+  const x=wIdx(), box=$('fWorksList'); box.innerHTML=''; $('fWorksN').textContent=`${x.items.length}개 / 최대 ${W_MAX}개`;
+  const items=x.items.slice().sort((a,b)=>(b.t||0)-(a.t||0));
+  for(const it of items){ let th=''; try{ th=localStorage.getItem(WTHUMB(it.id))||''; }catch(_){}
+    const d=new Date(it.t||Date.now()); const el=document.createElement('div'); el.className='wcard'+(F&&F.wid===it.id?' cur':'');
+    el.innerHTML=`<div class="wth">${th?`<img src="${th}" alt="">`:'🏗️'}</div><div class="wnm">${(it.title||'이름 없는 작품').replace(/</g,'&lt;')}</div><div class="wmeta">블록 ${it.n}개 · ${d.getMonth()+1}/${d.getDate()}</div>${F&&F.wid===it.id?'<div class="wbadge">지금 만드는 중</div>':''}<button class="wdel" title="지우기">🗑️</button>`;
+    el.onclick=ev=>{ if(ev.target.closest('.wdel')){ ev.stopPropagation(); fDeleteWork(it.id); return; } ac(); fSwitchWork(it.id); };
+    box.appendChild(el); }
+}
+function openFree(wid){
+  const x=wIdx(); let id=wid||x.cur; let sv=id&&wLoad(id); if(!sv){ id=wNew(x); sv=wLoad(id)||{title:'',base:'bgreen',size:32,list:[]}; }
+  if(x.cur!==id){ x.cur=id; wSaveIdx(x); }
+  clearRoot(); mode='free'; fSelMesh=null;
   FB_SIZE=FB_SIZES.includes(sv.size)?sv.size:32;
-  F={name:sv.name,title:sv.title,base:sv.base||'bgreen',list:sv.list||[],objs:[],cat:'brick',item:'b24',color:'red',hr:0,tool:'place',hover:null};
+  F={wid:id,hist:[],name:x.name||'',title:sv.title||'',base:sv.base||'bgreen',list:sv.list||[],objs:[],cat:'brick',item:'b24',color:'red',hr:0,tool:'place',hover:null};
   S={m:{cx:FB_SIZE/2,cz:FB_SIZE/2,span:FB_SIZE,maxY:12,tilt:null},hm:new Map(),hmMax:1,rot:{}};
   $('menu').classList.add('hidden'); $('free').classList.remove('hidden');
   fSun();
@@ -2458,7 +2556,7 @@ canvas.addEventListener('pointerleave',()=>{ if(mode==='free'&&!fHeld) fHidePrev
 $('fSizeBtn').onclick=e=>{ e.stopPropagation(); $('fSizeBox').classList.toggle('hidden'); fSizeUI(); };
 $('fSizeBox').querySelectorAll('button').forEach(b=>b.onclick=e=>{ e.stopPropagation(); ac(); $('fSizeBox').classList.add('hidden'); fSetSize(+b.dataset.n); });
 document.addEventListener('pointerdown',e=>{ const bx=$('fSizeBox'); if(bx&&!bx.classList.contains('hidden')&&!bx.contains(e.target)&&e.target.id!=='fSizeBtn') bx.classList.add('hidden'); });
-$('fBack').onclick=()=>{ fSetTool('place'); fSave(); fHidePreview(); controls.autoRotate=false; $('free').classList.add('hidden'); F=null; showMenu(); };
+$('fBack').onclick=()=>{ fSetTool('place'); fCaptureThumb(); fSave(); fHidePreview(); controls.autoRotate=false; $('free').classList.add('hidden'); F=null; showMenu(); };
 $('fTurn').onclick=()=>{ if(F.tool==='move'&&F.sel){ fMoveSel('turn'); return; } F.hr=(F.hr+1)%4; sPick(); hint(['↑ 기본 방향','→ 90° 돌림','↓ 180° 돌림','← 270° 돌림'][F.hr],900); if(F.hover&&fGhost) fGhost.rotation.y=F.hr*Math.PI/2; };
 $('fErase').onclick=()=>{ fSetTool(F.tool==='erase'?'place':'erase'); hint(F.tool==='erase'?'지울 블록을 눌러요 🗑️':'다시 쌓기 모드예요',1500); };
 $('fUndo').onclick=()=>fUndo();
@@ -2475,7 +2573,11 @@ $('fMovePad').querySelectorAll('button').forEach(b=>b.onclick=ev=>{ ev.stopPropa
 $('fView').onclick=()=>viewAll(true);
 $('fSpin').onclick=()=>{ controls.autoRotate=!controls.autoRotate; controls.autoRotateSpeed=1.6; $('fSpin').classList.toggle('on',controls.autoRotate); };
 $('fPhoto').onclick=()=>fPhoto();
-$('fNew').onclick=()=>{ if(!F) return; if(!confirm('지금 작품을 모두 지우고 새로 시작할까요?')) return; F.list=[]; F.hist=[]; fDeselect(); fRebuild(); fSave(); };
+$('fNew').onclick=()=>{ if(F) fNewWork(); };
+$('fWorks').onclick=()=>{ if(F) fOpenWorks(); };
+$('fWorksClose').onclick=()=>$('fWorksBox').classList.add('hidden');
+$('fWorksNew').onclick=()=>fNewWork();
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&mode==='free'&&F) fCaptureThumb(); });
 $('fBaseBtn').onclick=()=>{ const order=['bgreen','lgray','tan','white','dgray','sand','blue']; F.base=order[(order.indexOf(F.base)+1)%order.length]; fRebuild(); fSave(); };
 $('fWhoBtn').onclick=()=>fAskName();
 $('fTitle').addEventListener('change',()=>{ F.title=$('fTitle').value.trim(); fSave(); });
