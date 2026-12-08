@@ -143,6 +143,32 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 #fMovePad .mpr{display:flex;gap:6px}
 #fMovePad .mpr button{font-size:15px;padding:7px 10px;border-radius:12px;background:#fff0ee;border:2px solid #f3b2a8}
 #fMovePad .mpr .ok{background:#e9f9e4;border-color:#9bd68a}
+#galBox{position:fixed;inset:0;z-index:35;overflow-y:auto;background:linear-gradient(180deg,#fff6df,#fde3b0);padding:18px 22px 40px}
+#galBox.hidden{display:none}
+.ghead{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.ghead h1{margin:0;font-size:30px}
+#galN{color:#8a6d3b;font-size:16px}
+#galMsg{font-size:18px;color:#8a6d3b;margin:20px 4px}
+#galGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.gcard{position:relative;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 5px 0 #e9c77d,0 10px 22px rgba(120,80,0,.15);cursor:pointer}
+.gcard .gimg{aspect-ratio:3/2;background:#fdf0d2;display:flex;align-items:center;justify-content:center;font-size:50px}
+.gcard .gimg img{width:100%;height:100%;object-fit:cover}
+.gcard .gi{padding:8px 12px 10px}
+.gcard .gt{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard .gm{font-size:14px;color:#8a6d3b;display:flex;justify-content:space-between;margin-top:2px}
+.gcard .gmine{position:absolute;top:10px;left:10px;background:#2f7de1;color:#fff;font-size:13px;padding:3px 9px;border-radius:10px}
+.gcard .gdel{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.95);font-size:18px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+#gBar{position:absolute;left:12px;right:12px;top:10px;display:flex;align-items:center;gap:12px;background:#fffdf8;border-radius:20px;padding:8px 12px;box-shadow:0 6px 0 #ead9b4,0 10px 26px rgba(120,80,0,.15)}
+#gBar.hidden{display:none}
+#gBar .gtl{flex:1;display:flex;flex-direction:column;min-width:0}
+#gBar .gtl b{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gBar .gtl span{font-size:14px;color:#8a6d3b}
+.glike{font-size:22px;padding:8px 16px;border-radius:16px;background:#fff0f3;border:3px solid #f5b5c4}
+.glike.on{background:#ffd9e2;border-color:#ef6f8f}
+#free.viewing .top,#free.viewing #fBottom,#free.viewing #fMovePad,#free.viewing #fSizeBox{display:none!important}
+#free.viewing .fside .sb{display:none}
+#free.viewing .fside #fSpin,#free.viewing .fside #fView{display:flex}
+.fshare{background:#fff7d6;border-color:#f3cf5a}
 #fWorksBox{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(40,25,5,.35)}
 #fWorksBox.hidden{display:none}
 .wbox{width:min(860px,94vw);max-height:88vh;display:flex;flex-direction:column}
@@ -157,7 +183,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .wbadge{position:absolute;top:10px;left:10px;background:#2f7de1;color:#fff;font-size:12px;padding:3px 8px;border-radius:10px}
 .wdel{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .fworks{padding:10px 14px;font-size:17px;white-space:nowrap;background:#fff;border:3px solid var(--line)}
-@media (max-width:900px){ .ftitle{width:150px;font-size:16px} .fworks,.fphoto{padding:8px 10px;font-size:15px} .top .ttl span{white-space:nowrap} }
+@media (max-width:1000px){ .ftitle{width:130px;font-size:16px} .fworks,.fphoto{padding:8px 9px;font-size:14px} .top .ttl span{white-space:nowrap} }
 #fSignBox{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(40,25,5,.35)}
 #fSignBox.hidden{display:none}
 #fSignTxt{font-family:inherit;font-size:24px;line-height:1.35;width:min(380px,80vw);padding:12px;border-radius:14px;border:4px solid #8a5f2e;background:repeating-linear-gradient(180deg,#c99a5e 0 34px,#b98a50 34px 36px);color:#1d140b;text-align:center;resize:none}
@@ -224,8 +250,10 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <div class="ttl"><b>🏗️ 자유 건축</b><span><button id="fWhoBtn" class="fwho">👤 <span id="fWho"></span></button> · <span id="fCount"></span> · <span id="fSaved">💾 저장됨</span></span></div>
     <input id="fTitle" class="ftitle" placeholder="✏️ 작품 이름" maxlength="20">
     <button class="btn fworks" id="fWorks">📁 내 작품</button>
+    <button class="btn fworks fshare" id="fShare">🌟 자랑하기</button>
     <button class="btn main fphoto" id="fPhoto">📸 사진 저장</button>
   </div>
+  <div id="gBar" class="hidden"><button class="ib" id="gBack" title="갤러리로">←</button><div class="gtl"><b id="gTitle"></b><span id="gWho"></span></div><button class="glike" id="gLike">🤍 <span>0</span></button></div>
   <div class="side fside">
     <button class="sb" id="fTurn">↻<small>돌리기</small></button>
     <button class="sb" id="fMove">✋<small>옮기기</small></button>
@@ -251,10 +279,15 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <div class="frow"><button class="fsc" id="fScL">◀</button><div id="fParts"></div><button class="fsc" id="fScR">▶</button><div id="fColors"></div></div>
   </div>
 </section>
+<section id="galBox" class="hidden">
+  <div class="ghead"><button class="ib" id="galClose" title="닫기">←</button><h1>🖼️ 우리 반 갤러리</h1><span id="galN"></span></div>
+  <div id="galMsg"></div>
+  <div id="galGrid"></div>
+</section>
 <div id="fWorksBox" class="hidden"><div class="dbox wbox">
   <h2>📁 내 작품 <small id="fWorksN"></small></h2><p>이 태블릿에 저장된 작품이에요. 눌러서 이어 만들 수 있어요.</p>
   <div id="fWorksList"></div>
-  <div class="btns"><button class="btn" id="fWorksClose">닫기</button><button class="btn main" id="fWorksNew">➕ 새 작품 만들기</button></div>
+  <div class="btns"><button class="btn" id="fWorksClose">닫기</button><button class="btn" id="fWorksGal">🖼️ 반 갤러리</button><button class="btn main" id="fWorksNew">➕ 새 작품 만들기</button></div>
 </div></div>
 <div id="fSignBox" class="hidden"><div class="dbox">
   <div class="tro">🪧</div><h2>표지판에 글 쓰기</h2><p>최대 4줄까지 쓸 수 있어요 (엔터로 줄 바꾸기)</p>
@@ -299,7 +332,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <p id="tState">연결 중…</p>
     <button class="tog off" id="tToggle">🔒 잠김</button>
     <p>누르면 학생들의 블록 공방이 바로 열리거나 잠겨요.</p>
-    <div class="btns"><button class="btn" id="tPlay">🧱 나도 조립해 보기</button></div>
+    <div class="btns"><button class="btn" id="tPlay">🧱 나도 조립해 보기</button><button class="btn main" id="tGal">🖼️ 반 갤러리 보기</button></div>
     <div class="tnote" id="tNote"></div>
   </div>
 </div></div>
@@ -1585,13 +1618,13 @@ function hint(msg,ms=2600){ const h=$('hint'); h.textContent=msg; h.classList.ad
    ========================================================= */
 let S=null;        // 지금 조립 중인 작품
 let mode='menu';   // menu | build | show
-let locked=false, isTeacher=false;
+let locked=false, isTeacher=false, tAuthed=false;
 const anims=[];
 let camTween=null;
 
 function showMenu(){
   mode='menu'; S=null; clearRoot();
-  ['hud','done','show','showName','free','fNameBox','fSignBox','fWorksBox'].forEach(id=>$(id).classList.add('hidden'));
+  ['hud','done','show','showName','free','fNameBox','fSignBox','fWorksBox','galBox'].forEach(id=>$(id).classList.add('hidden'));
   $('menu').classList.remove('hidden'); renderMenu();
 }
 function clearRoot(){ while(root.children.length) root.remove(root.children[0]); anims.length=0; held&&cancelDrag(); }
@@ -1602,7 +1635,10 @@ function renderMenu(){
   { const wx=wIdx(); const nW=wx.items.filter(i=>i.n>0).length; const cur=wx.items.find(i=>i.id===wx.cur); let th=''; try{ th=wx.cur&&localStorage.getItem(WTHUMB(wx.cur))||''; }catch(_){}
     const fc=document.createElement('div'); fc.className='card fcard';
     fc.innerHTML=`<div class="fthumb">${th?`<img src="${th}" alt="">`:'🏗️'}</div><div class="info"><div class="nm">자유 건축</div><div class="meta"><span>🎨 미술 수행평가 · 나만의 건축물</span></div><div class="ptext">${nW?`📁 저장한 작품 ${nW}개${wx.name?' · '+wx.name:''}${cur&&cur.title?' · 최근 「'+cur.title+'」':''}`:'브릭·창문·문·가구·음식·표지판으로 마음껏 지어요'}</div></div>`;
-    fc.onclick=()=>{ ac(); openFree(); }; g.appendChild(fc); }
+    fc.onclick=()=>{ ac(); openFree(); }; g.appendChild(fc);
+    const gc=document.createElement('div'); gc.className='card fcard gcardm';
+    gc.innerHTML=`<div class="fthumb" style="background:repeating-linear-gradient(45deg,#ffd1dc 0 14px,#ffc0cf 14px 28px)">🖼️</div><div class="info"><div class="nm">우리 반 갤러리</div><div class="meta"><span>🌟 친구들이 자랑한 작품 구경하기</span></div><div class="ptext">자유 건축에서 🌟 자랑하기를 누르면 여기에 올라와요</div></div>`;
+    gc.onclick=()=>{ ac(); galOpen('menu'); }; g.appendChild(gc); }
   MODELS.forEach(def=>{
     const m=prepareModel(def), sv=loadSave(m), done=!!dm[def.id];
     if(done) doneN++;
@@ -2111,12 +2147,12 @@ async function initLock(){
   if(!HAS_FB) return;
   setLocked(true,'선생님 연결 중…','잠시만 기다려 주세요.');
   try{
-    const [{initializeApp},{getDatabase,ref,onValue,set},{getAuth,signInAnonymously}]=await Promise.all([
+    const [{initializeApp},{getDatabase,ref,onValue,set,get,remove},{getAuth,signInAnonymously}]=await Promise.all([
       import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
       import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js'),
       import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js')]);
-    const app=initializeApp(FIREBASE_CONFIG); await signInAnonymously(getAuth(app)); const db=getDatabase(app);
-    fb={db,ref,set};
+    const app=initializeApp(FIREBASE_CONFIG); const auth=getAuth(app); await signInAnonymously(auth); const db=getDatabase(app);
+    fb={db,ref,set,get,remove,onValue,uid:auth.currentUser&&auth.currentUser.uid};
     onValue(ref(db,LOCK_PATH),snap=>{
       fbOpen=snap.val()===true;
       setLocked(!fbOpen,'선생님이 잠시 멈췄어요','선생님이 열어 주시면 하던 곳부터 이어서 할 수 있어요.');
@@ -2135,10 +2171,11 @@ function initTeacher(){
   $('teacher').classList.remove('hidden');
   $('tNote').innerHTML=HAS_FB?'• 학생 주소: 이 주소에서 <b>?teacher</b>를 뺀 주소<br>• 잠그면 학생 화면이 바로 멈추고, 조립한 내용은 그대로 저장돼요.'
     :'• index.html 맨 위 <b>FIREBASE_CONFIG</b>에 Firebase 실시간 데이터베이스 설정을 넣으면 잠금이 켜져요.<br>• 설정 전에는 학생들이 언제든 조립할 수 있어요.';
-  const go=()=>{ if($('tPin').value===TEACHER_PIN){ $('tPinBox').classList.add('hidden'); $('tPanel').classList.remove('hidden'); updateTeacher(); } else { $('tPin').value=''; $('tPin').placeholder='다시 입력'; } };
+  const go=()=>{ if($('tPin').value===TEACHER_PIN){ tAuthed=true; $('tPinBox').classList.add('hidden'); $('tPanel').classList.remove('hidden'); updateTeacher(); } else { $('tPin').value=''; $('tPin').placeholder='다시 입력'; } };
   $('tPinGo').onclick=go; $('tPin').addEventListener('keydown',e=>{ if(e.key==='Enter') go(); });
   $('tToggle').onclick=()=>{ if(!fb){ alert('Firebase 설정을 먼저 넣어 주세요.'); return; } fb.set(fb.ref(fb.db,LOCK_PATH),!fbOpen); };
   $('tPlay').onclick=()=>{ $('teacher').classList.add('hidden'); };
+  $('tGal').onclick=()=>{ $('teacher').classList.add('hidden'); galOpen('menu'); };
 }
 
 /* =========================================================
@@ -2545,13 +2582,13 @@ window.addEventListener('pointerup',()=>{
   if(D.moved){ const en=D.e, f=D.from; if(en.x!==f.x||en.z!==f.z||en.y!==f.y){ fHist({t:'move',e:en,from:f}); fSave(); sClick(); } fTap=null; }
 });
 canvas.addEventListener('pointerup',e=>{
-  if(mode!=='free'||!fTap||locked) return; const moved=Math.hypot(e.clientX-fTap.x,e.clientY-fTap.y), dt=performance.now()-fTap.t; fTap=null;
+  if(mode!=='free'||!fTap||locked||(F&&F.view)) return; const moved=Math.hypot(e.clientX-fTap.x,e.clientY-fTap.y), dt=performance.now()-fTap.t; fTap=null;
   if(moved>10||dt>600) return; ac();
   if(F.tool==='erase'){ fRemoveAt(e.clientX,e.clientY); return; }
   if(F.tool==='move'){ const en=fPickAt(e.clientX,e.clientY); if(en) fSelectEntry(en); else fDeselect(); return; }
   const pose=fPose(FITEM[F.item],F.hr,e.clientX,e.clientY); if(pose) fPlace(pose,F.hr); fHidePreview();
 });
-canvas.addEventListener('pointermove',e=>{ if(mode!=='free'||e.pointerType!=='mouse'||e.buttons||F.tool!=='place'||fHeld) return; fPreview(e.clientX,e.clientY); });
+canvas.addEventListener('pointermove',e=>{ if(mode!=='free'||!F||e.pointerType!=='mouse'||e.buttons||F.tool!=='place'||fHeld) return; fPreview(e.clientX,e.clientY); });
 canvas.addEventListener('pointerleave',()=>{ if(mode==='free'&&!fHeld) fHidePreview(); });
 $('fSizeBtn').onclick=e=>{ e.stopPropagation(); $('fSizeBox').classList.toggle('hidden'); fSizeUI(); };
 $('fSizeBox').querySelectorAll('button').forEach(b=>b.onclick=e=>{ e.stopPropagation(); ac(); $('fSizeBox').classList.add('hidden'); fSetSize(+b.dataset.n); });
@@ -2577,13 +2614,97 @@ $('fNew').onclick=()=>{ if(F) fNewWork(); };
 $('fWorks').onclick=()=>{ if(F) fOpenWorks(); };
 $('fWorksClose').onclick=()=>$('fWorksBox').classList.add('hidden');
 $('fWorksNew').onclick=()=>fNewWork();
+$('fWorksGal').onclick=()=>{ $('fWorksBox').classList.add('hidden'); galOpen('free'); };
 document.addEventListener('visibilitychange',()=>{ if(document.hidden&&mode==='free'&&F) fCaptureThumb(); });
 $('fBaseBtn').onclick=()=>{ const order=['bgreen','lgray','tan','white','dgray','sand','blue']; F.base=order[(order.indexOf(F.base)+1)%order.length]; fRebuild(); fSave(); };
 $('fWhoBtn').onclick=()=>fAskName();
 $('fTitle').addEventListener('change',()=>{ F.title=$('fTitle').value.trim(); fSave(); });
 $('fNameOk').onclick=()=>{ const n=$('fName').value.trim(); if(!n){ $('fName').placeholder='이름을 꼭 써 주세요'; return; } F.name=n; F.title=$('fTitleIn').value.trim(); $('fNameBox').classList.add('hidden'); fSave(); fUpdateTop(); hint('부품을 끌어다 놓거나, 고른 뒤 바닥을 눌러 쌓아요 🏗️',3500); };
 
-window.__bw={THREE,isGridP,MODELS,openFree,get F(){return F;},fPlace,fPose,FITEM,mkFreeP,canonDims,prepareModel,openModel,placePiece,get S(){return S;},showMenu,finishModel,camera,controls,renderer,scene,root,
+/* =========================================================
+   우리 반 갤러리 (Firebase: blockWorkshop/gallery, galleryData, galleryLikes)
+   ========================================================= */
+const GPATH='blockWorkshop/gallery', GDPATH='blockWorkshop/galleryData', GLPATH='blockWorkshop/galleryLikes';
+function devId(){ let d=localStorage.getItem(SKEY+'dev'); if(!d){ d='d'+Math.random().toString(36).slice(2,10); try{ localStorage.setItem(SKEY+'dev',d); }catch(_){} } return d; }
+let GDB={
+  ok(){ return !!fb; },
+  uid(){ return (fb&&fb.uid)||devId(); },
+  listen(cb){ const u1=fb.onValue(fb.ref(fb.db,GPATH),s=>cb('meta',s.val()||{})); const u2=fb.onValue(fb.ref(fb.db,GLPATH),s=>cb('likes',s.val()||{})); return ()=>{ u1(); u2(); }; },
+  async data(id){ const s=await fb.get(fb.ref(fb.db,GDPATH+'/'+id)); return s.val(); },
+  async put(id,meta,data){ await fb.set(fb.ref(fb.db,GDPATH+'/'+id),data); await fb.set(fb.ref(fb.db,GPATH+'/'+id),meta); },
+  async del(id){ await fb.remove(fb.ref(fb.db,GPATH+'/'+id)); await fb.remove(fb.ref(fb.db,GDPATH+'/'+id)); await fb.remove(fb.ref(fb.db,GLPATH+'/'+id)); },
+  async like(id,on){ await fb.set(fb.ref(fb.db,GLPATH+'/'+id+'/'+GDB.uid()),on?true:null); }
+};
+let G={meta:{},likes:{},unsub:null,from:'menu',viewId:null};
+function fFrame(){ if(!F||!F.objs.length) return null; const b=new THREE.Box3(); for(const o of F.objs) b.expandByObject(o); if(b.isEmpty()) return null;
+  const c=b.getCenter(new THREE.Vector3()), sz=b.getSize(new THREE.Vector3()); const r=Math.max(3,sz.length()*.5);
+  const dist=r/Math.sin(camera.fov*Math.PI/360)*1.05/Math.min(1,camera.aspect); const dir=new THREE.Vector3(.75,.62,1).normalize();
+  return {c,pos:c.clone().addScaledVector(dir,dist)}; }
+function fApplyFrame(fr){ if(!fr) return; controls.target.copy(fr.c); camera.position.copy(fr.pos); camera.lookAt(fr.c); controls.update(); }
+function fShotFramed(W,H,q){ const fr=fFrame(); if(!fr) return fShot(W,H,q); const t0=controls.target.clone(), p0=camera.position.clone(); const ar=camera.aspect; camera.aspect=W/H; camera.updateProjectionMatrix(); fApplyFrame(fFrame());
+  const url=fShot(W,H,q); camera.aspect=ar; camera.updateProjectionMatrix(); controls.target.copy(t0); camera.position.copy(p0); controls.update(); return url; }
+function fShot(W,H,q){ fHidePreview(); const sm=fSelMesh; if(sm) sm.visible=false; renderer.render(scene,camera); if(sm) sm.visible=true;
+  const src=renderer.domElement, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+  g.fillStyle='#fdf0d2'; g.fillRect(0,0,W,H); const k=src.width/src.height>W/H?H/src.height:W/src.width; const sw=W/k, sh=H/k;
+  g.drawImage(src,(src.width-sw)/2,(src.height-sh)/2,sw,sh,0,0,W,H); return c.toDataURL('image/jpeg',q); }
+async function fShare(){
+  if(!F||F.view) return;
+  if(!GDB.ok()){ toast('선생님 연결이 안 돼서 지금은 올릴 수 없어요.',false,2400); return; }
+  if(!F.list.length){ toast('블록을 쌓은 다음에 자랑해요! 🧱',false,1800); return; }
+  if(!F.title){ toast('위쪽에 ✏️ 작품 이름을 먼저 써 주세요',false,2200); $('fTitle').focus(); return; }
+  const id=devId()+'_'+F.wid; const shared=!!(G.meta[id]);
+  if(!confirm(`「${F.title}」을(를) 우리 반 갤러리에 ${shared?'다시 ':''}올릴까요?\n친구들과 선생님이 볼 수 있어요.`)) return;
+  fCaptureThumb(); fSave();
+  const meta={name:F.name||'',title:F.title,n:F.list.length,thumb:fShotFramed(360,240,.72),t:Date.now(),dev:devId(),owner:GDB.uid()};
+  const data={size:FB_SIZE,base:F.base,list:F.list.map(e=>{ const o={id:e.id,c:e.c,x:e.x,z:e.z,y:e.y,hr:e.hr}; if(e.txt) o.txt=e.txt; return o; })};
+  try{ $('fShare').disabled=true; await GDB.put(id,meta,data); G.meta[id]=meta;
+    const x=wIdx(), it=x.items.find(i=>i.id===F.wid); if(it){ it.shared=true; wSaveIdx(x); }
+    toast(shared?'갤러리 작품을 새로 고쳤어요 🌟':'우리 반 갤러리에 올렸어요! 🌟',true,2200); confetti&&confetti(); }
+  catch(e){ toast('올리지 못했어요. 인터넷 연결을 확인해 주세요.',false,2400); }
+  finally{ $('fShare').disabled=false; }
+}
+function galOpen(from){
+  G.from=from; if(from==='free'&&F&&!F.view){ fSetTool('place'); fCaptureThumb(); fSave(); }
+  $('galBox').classList.remove('hidden'); galRender();
+  if(!GDB.ok()){ $('galMsg').textContent=HAS_FB?'선생님과 연결하는 중이에요… 잠시 뒤 다시 열어 주세요.':'Firebase 설정이 있어야 갤러리를 쓸 수 있어요.'; return; }
+  if(!G.unsub) G.unsub=GDB.listen((k,v)=>{ G[k]=v; galRender(); });
+}
+function galClose(){
+  $('galBox').classList.add('hidden'); if(G.unsub){ G.unsub(); G.unsub=null; }
+  if(F&&F.view){ $('free').classList.remove('viewing'); $('gBar').classList.add('hidden'); controls.autoRotate=false; }
+  if(G.from==='free') openFree(); else { if(mode==='free'){ $('free').classList.add('hidden'); F=null; } showMenu(); }
+}
+function galCanDel(m){ return tAuthed||(m&&(m.dev===devId()||m.owner===GDB.uid())); }
+function galRender(){
+  const ids=Object.keys(G.meta).sort((a,b)=>(G.meta[b].t||0)-(G.meta[a].t||0)); const box=$('galGrid'); box.innerHTML='';
+  $('galN').textContent=ids.length?`작품 ${ids.length}개`:''; if(GDB.ok()) $('galMsg').textContent=ids.length?'':'아직 올라온 작품이 없어요. 자유 건축에서 🌟 자랑하기를 눌러 보세요!';
+  for(const id of ids){ const m=G.meta[id], lk=Object.keys(G.likes[id]||{}).length, mine=m.dev===devId();
+    const el=document.createElement('div'); el.className='gcard';
+    el.innerHTML=`<div class="gimg">${m.thumb?`<img src="${m.thumb}" alt="">`:'🏗️'}</div><div class="gi"><div class="gt"></div><div class="gm"><span class="gw"></span><span>❤️ ${lk} · 🧱 ${m.n||0}</span></div></div>${mine?'<div class="gmine">내 작품</div>':''}${galCanDel(m)?'<button class="gdel" title="내리기">🗑️</button>':''}`;
+    el.querySelector('.gt').textContent=m.title||'이름 없는 작품'; el.querySelector('.gw').textContent=m.name||'';
+    el.onclick=async ev=>{ if(ev.target.closest('.gdel')){ ev.stopPropagation(); if(!confirm(`「${m.title}」을(를) 갤러리에서 내릴까요?`)) return; try{ await GDB.del(id); delete G.meta[id]; galRender(); toast('갤러리에서 내렸어요',true,1400); }catch(e){ toast('지우지 못했어요',false,1600); } return; }
+      ac(); galView(id); };
+    box.appendChild(el); }
+}
+async function galView(id){
+  const m=G.meta[id]; if(!m) return; let d=null; try{ d=await GDB.data(id); }catch(e){} if(!d){ toast('작품을 불러오지 못했어요',false,1600); return; }
+  if(F&&!F.view){ fCaptureThumb(); fSave(); }
+  clearRoot(); mode='free'; fSelMesh=null; G.viewId=id;
+  FB_SIZE=FB_SIZES.includes(d.size)?d.size:32;
+  F={view:true,wid:null,hist:[],name:m.name,title:m.title,base:d.base||'bgreen',list:(d.list||[]).map(e=>({...e})),objs:[],cat:'brick',item:'b24',color:'red',hr:0,tool:'view',hover:null};
+  S={m:{cx:FB_SIZE/2,cz:FB_SIZE/2,span:FB_SIZE,maxY:12,tilt:null},hm:new Map(),hmMax:1,rot:{}};
+  $('galBox').classList.add('hidden'); $('menu').classList.add('hidden'); $('free').classList.remove('hidden'); $('free').classList.add('viewing'); $('gBar').classList.remove('hidden');
+  ['fNameBox','fSignBox','fWorksBox'].forEach(k=>$(k).classList.add('hidden'));
+  $('gTitle').textContent=`「${m.title||'이름 없는 작품'}」`; $('gWho').textContent=`${m.name||''} · 블록 ${m.n||F.list.length}개`;
+  fSun(); fRebuild(); viewAll(false); try{ camTween=null; }catch(_){} fApplyFrame(fFrame()); galLikeUI(); controls.autoRotate=true; controls.autoRotateSpeed=1.2; $('fSpin').classList.add('on');
+}
+function galLikeUI(){ const id=G.viewId, L=G.likes[id]||{}, on=!!L[GDB.uid()]; $('gLike').classList.toggle('on',on); $('gLike').innerHTML=`${on?'❤️':'🤍'} <span>${Object.keys(L).length}</span>`; }
+$('fShare').onclick=()=>fShare();
+$('galClose').onclick=()=>galClose();
+$('gBack').onclick=()=>{ controls.autoRotate=false; $('fSpin').classList.remove('on'); $('free').classList.remove('viewing'); $('gBar').classList.add('hidden'); $('free').classList.add('hidden'); clearRoot(); F=null; mode='menu'; $('galBox').classList.remove('hidden'); galRender(); };
+$('gLike').onclick=async()=>{ if(!G.viewId||!GDB.ok()) return; const id=G.viewId, on=!(G.likes[id]||{})[GDB.uid()]; G.likes[id]=G.likes[id]||{}; if(on) G.likes[id][GDB.uid()]=true; else delete G.likes[id][GDB.uid()]; galLikeUI(); sPick(); try{ await GDB.like(id,on); }catch(e){} };
+
+window.__bw={setGDB(o){ GDB=o; },get G(){return G;},galOpen,THREE,isGridP,MODELS,openFree,get F(){return F;},fPlace,fPose,FITEM,mkFreeP,canonDims,prepareModel,openModel,placePiece,get S(){return S;},showMenu,finishModel,camera,controls,renderer,scene,root,
   autoStep(){ const st=S.m.steps[S.step]; st.idx.filter(i=>!S.placed.has(i)).forEach(i=>placePiece(i,true)); },
   autoTo(n){ for(const p of S.m.pieces){ if(p.idx>=n) break; if(!S.placed.has(p.idx)){ S.placed.add(p.idx); addSolid(p,false);} } S.save.placed=[...S.placed]; writeSave(S.m,S.save); S.step=firstOpenStep(); enterStep(true); },
   lookAtStep, viewAll};
