@@ -140,6 +140,9 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 #fMovePad .mpr{display:flex;gap:6px}
 #fMovePad .mpr button{font-size:15px;padding:7px 10px;border-radius:12px;background:#fff0ee;border:2px solid #f3b2a8}
 #fMovePad .mpr .ok{background:#e9f9e4;border-color:#9bd68a}
+#fSignBox{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(40,25,5,.35)}
+#fSignBox.hidden{display:none}
+#fSignTxt{font-family:inherit;font-size:24px;line-height:1.35;width:min(380px,80vw);padding:12px;border-radius:14px;border:4px solid #8a5f2e;background:repeating-linear-gradient(180deg,#c99a5e 0 34px,#b98a50 34px 36px);color:#1d140b;text-align:center;resize:none}
 #fNameBox{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(40,25,5,.35)}
 .fin{width:min(300px,80vw);font-size:20px}
 .fcard{grid-column:1/-1;display:flex;align-items:stretch;background:linear-gradient(120deg,#fffdf8,#e9f5ff)}
@@ -220,6 +223,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
   <div id="fMovePad" class="hidden">
     <b id="fMoveT">옮길 블록을 눌러요</b>
     <div class="mpg"><span></span><button data-d="up">▲</button><span></span><button data-d="left">◀</button><button data-d="turn" class="mt">↻</button><button data-d="right">▶</button><span></span><button data-d="down">▼</button><span></span></div>
+    <div class="mpr" id="fSignRow"><button data-d="edit">✏️ 글 쓰기</button><button data-d="vup" class="wv">⬆ 위로</button><button data-d="vdown" class="wv">⬇ 아래로</button></div>
     <div class="mpr"><button data-d="del">🗑️ 지우기</button><button data-d="done" class="ok">✔ 다 됐어요</button></div>
   </div>
   <div id="fBottom">
@@ -227,6 +231,11 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <div class="frow"><div id="fParts"></div><div id="fColors"></div></div>
   </div>
 </section>
+<div id="fSignBox" class="hidden"><div class="dbox">
+  <div class="tro">🪧</div><h2>표지판에 글 쓰기</h2><p>최대 4줄까지 쓸 수 있어요 (엔터로 줄 바꾸기)</p>
+  <textarea id="fSignTxt" rows="4" maxlength="80" placeholder="예: 우리 집&#10;어서 오세요!"></textarea>
+  <div class="btns"><button class="btn" id="fSignNo">취소</button><button class="btn main" id="fSignOk">다 썼어요</button></div>
+</div></div>
 <div id="fNameBox" class="hidden"><div class="dbox">
   <div class="tro">🏗️</div><h2>자유 건축</h2><p>수행평가 사진에 들어갈 이름을 써 주세요</p>
   <input id="fName" class="pin fin" placeholder="예: 3번 김하늘" maxlength="16"><br>
@@ -311,7 +320,7 @@ const COL = {
   dtan:{h:0xa8977a}, rbrown:{h:0x6b3a22}, green:{h:0x2b7a3d}, bgreen:{h:0x5aae43}, teal:{h:0x0f9a8f},
   gold:{h:0xd8a940,metal:1}, chrome:{h:0xd5dade,metal:1}, eiffel:{h:0x8f6b45}, desert:{h:0xd8b46e},
   sand:{h:0xcdb489}, road:{h:0x4b4f55},
-  lime:{h:0xa5ca18}, purple:{h:0x7a4fb5}, twater:{h:0x4fb3e8,t:.65}, tblue:{h:0x4aa8ff,t:.85,glow:.5},
+  oakw:{h:0xb98a50}, oakd:{h:0x6a4a2a}, chain:{h:0x3d4148}, lime:{h:0xa5ca18}, purple:{h:0x7a4fb5}, twater:{h:0x4fb3e8,t:.65}, tblue:{h:0x4aa8ff,t:.85,glow:.5},
   rock1:{h:0x6c675f}, rock2:{h:0x877c6b}, rock3:{h:0x585b5f},
   brickred:{h:0x9b4a35}, brickred2:{h:0x86402e},
   orange:{h:0xf08a24}, green2:{h:0x3f9a34}, chrome2:{h:0x8c9299}, slate2:{h:0x363b42},
@@ -1554,7 +1563,7 @@ let camTween=null;
 
 function showMenu(){
   mode='menu'; S=null; clearRoot();
-  ['hud','done','show','showName','free','fNameBox'].forEach(id=>$(id).classList.add('hidden'));
+  ['hud','done','show','showName','free','fNameBox','fSignBox'].forEach(id=>$(id).classList.add('hidden'));
   $('menu').classList.remove('hidden'); renderMenu();
 }
 function clearRoot(){ while(root.children.length) root.remove(root.children[0]); anims.length=0; held&&cancelDrag(); }
@@ -1888,7 +1897,7 @@ function failDrop(h,msg){
 }
 function cancelDrag(){ if(held&&held.obj) scene.remove(held.obj); held=null; controls.enabled=true; }
 function shakeCard(key){ const el=[...document.querySelectorAll('.pc')].find(x=>x.dataset.key===key); if(el){ el.classList.add('shake'); setTimeout(()=>el.classList.remove('shake'),420);} }
-addEventListener('keydown',e=>{ if(e.key==='r'||e.key==='R') turnSelected(); });
+addEventListener('keydown',e=>{ if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)) return; if(e.key==='r'||e.key==='R') turnSelected(); });
 
 /* 설명서 그림 그리기 */
 const mcam=new THREE.PerspectiveCamera(32,4/3,.1,500); mcam.layers.enable(1);
@@ -2164,6 +2173,37 @@ function fAwning(c){ const o={[c]:[],white:[]}; for(let i=0;i<8;i++){ const x0=-
   o[c].push(U.box(-2,.35,.95,2,.6,1.0)); o.white.push(U.box(-1.95,1.0,-1,1.95,1.2,-.85)); return U.out(o); }
 function fSign(c){ return U.out({[c]:[U.box(-1.45,.35,-.08,1.45,1.55,.08)],white:[U.box(-1.3,.5,.08,1.3,1.4,.1)],rbrown:[U.box(-1.2,0,-.06,-1.05,.35,.06),U.box(1.05,0,-.06,1.2,.35,.06)]}); }
 
+/* --- 글 쓰는 나무 표지판 (네모난 픽셀 나무 느낌) --- */
+function mcStand(){ return U.out({oakd:[U.box(-.11,0,-.11,.11,1.6,.11)],oakw:[U.box(-1.3,1.5,-.09,1.3,2.8,.09)]}); }
+function mcWall(){ return U.out({oakw:[U.box(-1.3,0,-.5,1.3,1.2,-.32)]}); }
+function mcBig(){ return U.out({oakd:[U.box(-1.9,0,-.12,-1.66,1.7,.12),U.box(1.66,0,-.12,1.9,1.7,.12)],oakw:[U.box(-2.3,1.6,-.1,2.3,3.8,.1)]}); }
+function mcHang(){ const ch=[]; for(const x of [-.75,.95]) for(let y=2.25;y<3.0;y+=.25) ch.push(U.box(x-.05,y,-.05,x+.05,y+.17,.05));
+  return U.out({oakd:[U.box(-1.42,0,-.12,-1.18,3.2,.12),U.box(-1.42,3.0,-.12,1.35,3.2,.12)],chain:ch,oakw:[U.box(-.9,1.2,-.08,1.1,2.25,.08)]}); }
+const SIGNFACE={ mcstand:{w:2.6,h:1.3,x:0,y:2.15,z:.095}, mcwall:{w:2.6,h:1.2,x:0,y:.6,z:-.315}, mcbig:{w:4.6,h:2.2,x:0,y:2.7,z:.105}, mchang:{w:2.0,h:1.05,x:.1,y:1.725,z:.085} };
+const SIGN_FONT=getComputedStyle(document.body).fontFamily||'sans-serif';
+function signCanvas(txt,ratio){
+  const W=512,H=Math.round(512/ratio), cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
+  // 판자 결 (블록 픽셀 느낌)
+  const px=16, rows=4, rh=H/rows; let seed=7; const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
+  for(let r=0;r<rows;r++) for(let x=0;x<W;x+=px) for(let y=Math.floor(r*rh);y<(r+1)*rh;y+=px){ const v=rnd(); const base=[185,138,80]; const k=.88+v*.2; g.fillStyle=`rgb(${base[0]*k|0},${base[1]*k|0},${base[2]*k|0})`; g.fillRect(x,y,px,px); }
+  g.fillStyle='rgba(90,60,30,.55)'; for(let r=1;r<rows;r++) g.fillRect(0,Math.round(r*rh)-3,W,5);
+  g.fillStyle='rgba(90,60,30,.35)'; for(let r=0;r<rows;r++){ const off=(r%2)*W/4; for(let x=off+W/4;x<W;x+=W/2) g.fillRect(x,Math.round(r*rh),4,Math.round(rh)); }
+  g.strokeStyle='rgba(70,45,20,.8)'; g.lineWidth=8; g.strokeRect(4,4,W-8,H-8);
+  const lines=String(txt||'').split('\n').slice(0,4).map(l=>l.trim()); while(lines.length&&!lines[lines.length-1]) lines.pop();
+  if(lines.length){ const n=lines.length; let fs=Math.min(H*.8/n, 96);
+    g.font=`${fs}px ${SIGN_FONT}`; const mw=Math.max(...lines.map(l=>g.measureText(l).width)); if(mw>W*.88) fs*=W*.88/mw;
+    g.font=`${fs}px ${SIGN_FONT}`; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#1d140b';
+    lines.forEach((l,i)=>g.fillText(l,W/2,H/2+(i-(n-1)/2)*fs*1.12)); }
+  const tex=new THREE.CanvasTexture(cv); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4; return tex;
+}
+function fSignFace(o,e){
+  const it=FITEM[e.id], f=it&&SIGNFACE[it.id]; if(!f) return;
+  const old=o.children.find(c=>c.userData.signFace); if(old){ o.remove(old); old.material.map&&old.material.map.dispose(); old.material.dispose(); }
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(f.w,f.h),new THREE.MeshStandardMaterial({map:signCanvas(e.txt,f.w/f.h),roughness:.9}));
+  m.position.set(f.x,f.y,f.z); m.userData.signFace=1; m.receiveShadow=true; o.add(m);
+  if(e.txt&&document.fonts&&!document.fonts.check('40px Jua')&&!o.userData.fontWait){ o.userData.fontWait=1; document.fonts.load('40px Jua').then(()=>{ if(o.parent) fSignFace(o,e); }).catch(()=>{}); }
+}
+
 /* --- 부품 목록 --- */
 const FCOLORS=['red','orange','yellow','lime','bgreen','green','teal','blue','dblue','purple','pink','white','lgray','dgray','black','tan','sandstone','rbrown','brickred','tclear'];
 const FCATS=[
@@ -2174,6 +2214,7 @@ const FCATS=[
  {id:'round',name:'둥근·기둥',items:[{id:'r11',t:'round',s:1,h:3,label:'둥근 1×1'},{id:'r22',t:'round',s:2,h:3,label:'둥근 2×2'},{id:'r16',t:'round',s:1,h:9,label:'긴 기둥'},{id:'rp2',t:'round',s:2,h:1,label:'둥근 판'},{id:'rp4',t:'round',s:4,h:1,label:'큰 둥근 판'},{id:'c11',t:'cone',s:1,h:3,rt:.12,label:'작은 원뿔'},{id:'a14',t:'arch',len:4,label:'1×4 아치'},{id:'a16',t:'arch',len:6,label:'1×6 아치'}]},
  {id:'win',name:'창문·문',items:[{id:'w12',t:'custom',a:2,b:1,h:6,label:'작은 창문',make:c=>fWin(c,2,6,1),colorable:1,def:'white'},{id:'w14',t:'custom',a:4,b:1,h:9,label:'큰 창문',make:c=>fWin(c,4,9,2),colorable:1,def:'white'},{id:'w13',t:'custom',a:3,b:1,h:6,label:'가로 창문',make:c=>fWin(c,3,6,3),colorable:1,def:'white'},{id:'wa',t:'custom',a:2,b:1,h:9,label:'아치 창문',make:fArchWin,colorable:1,def:'white'},{id:'door',t:'custom',a:4,b:1,h:15,label:'문',make:fDoor,colorable:1,def:'rbrown'},{id:'glass',t:'brick',a:1,b:2,fixed:'tclear',label:'유리 블록'}]},
  {id:'furn',name:'가구',items:[{id:'bed1',t:'custom',a:2,b:4,h:3,label:'1인 침대',make:c=>fBed(c,2),colorable:1,def:'blue'},{id:'bed2',t:'custom',a:4,b:4,h:3,label:'2인 침대',make:c=>fBed(c,4),colorable:1,def:'pink'},{id:'sofa',t:'custom',a:4,b:2,h:3,label:'소파',make:fSofa,colorable:1,def:'teal'},{id:'table',t:'custom',a:2,b:2,h:3,label:'식탁',make:fTable,colorable:1,def:'rbrown'},{id:'chair',t:'custom',a:1,b:1,h:4,label:'의자',make:fChair,colorable:1,def:'red'},{id:'desk',t:'custom',a:3,b:2,h:3,label:'책상',make:fDesk,colorable:1,def:'tan'},{id:'shelf',t:'custom',a:2,b:1,h:8,label:'책장',make:fShelf,colorable:0},{id:'lamp',t:'custom',a:1,b:1,h:5,label:'스탠드',make:fLamp,colorable:1,def:'yellow'},{id:'tv',t:'custom',a:3,b:1,h:5,label:'텔레비전',make:fTV,colorable:0},{id:'fridge',t:'custom',a:2,b:2,h:10,label:'냉장고',make:fFridge,colorable:1,def:'white'},{id:'kitchen',t:'custom',a:2,b:2,h:3,label:'싱크대',make:fKitchen,colorable:1,def:'white'},{id:'bath',t:'custom',a:2,b:4,h:2,label:'욕조',make:fBath,colorable:0},{id:'toilet',t:'custom',a:1,b:1,h:3,label:'변기',make:fToilet,colorable:1,def:'white'},{id:'piano',t:'custom',a:4,b:2,h:4,label:'피아노',make:fPiano,colorable:0}]},
+ {id:'signs',name:'✏️ 표지판',items:[{id:'mcstand',t:'custom',a:3,b:1,h:7,label:'나무 표지판',make:mcStand,colorable:0,sign:1},{id:'mcwall',t:'custom',a:3,b:1,h:3,label:'벽 표지판',make:mcWall,colorable:0,sign:1,wall:1},{id:'mchang',t:'custom',a:3,b:1,h:8,label:'걸이 표지판',make:mcHang,colorable:0,sign:1},{id:'mcbig',t:'custom',a:5,b:1,h:10,label:'큰 표지판',make:mcBig,colorable:0,sign:1}]},
  {id:'deco',name:'화분·꾸미기',items:[{id:'pot',t:'custom',a:1,b:1,h:4,label:'꽃 화분',make:fPot,colorable:1,def:'red'},{id:'bigplant',t:'custom',a:2,b:2,h:8,label:'큰 화분',make:fBigPlant,colorable:1,def:'white'},{id:'flower',t:'custom',a:1,b:1,h:2,label:'꽃',make:fFlower,colorable:1,def:'pink'},{id:'bush',t:'custom',a:2,b:2,h:3,label:'덤불',make:fBush,colorable:1,def:'leaf'},{id:'tree',t:'custom',a:2,b:2,h:14,label:'나무',make:fTree,colorable:1,def:'leaf'},{id:'fence',t:'custom',a:4,b:1,h:3,label:'울타리',make:fFence,colorable:1,def:'white'},{id:'bench',t:'custom',a:3,b:1,h:3,label:'벤치',make:fBench,colorable:1,def:'rbrown'},{id:'lamppost',t:'custom',a:1,b:1,h:12,label:'가로등',make:fLampPost,colorable:0},{id:'mailbox',t:'custom',a:1,b:1,h:5,label:'우체통',make:fMailbox,colorable:1,def:'red'},{id:'awning',t:'custom',a:4,b:2,h:4,label:'가게 차양',make:fAwning,colorable:1,def:'red'},{id:'sign',t:'custom',a:3,b:1,h:4,label:'간판',make:fSign,colorable:1,def:'blue'}]}
 ];
 const FITEM={}; for(const c of FCATS) for(const it of c.items) FITEM[it.id]=it;
@@ -2233,6 +2274,7 @@ function fAddObj(e,anim){
   const p=mkFreeP(it,e.c); let [a,b]=canonDims(p); if(e.hr%2) [a,b]=[b,a];
   const o=makeObj(p,'solid'); o.rotation.y=e.hr*Math.PI/2;
   o.position.set(e.x+a/2-FB_SIZE/2,e.y*P,e.z+b/2-FB_SIZE/2); o.userData.fe=e; root.add(o); F.objs.push(o);
+  if(it.sign) fSignFace(o,e);
   for(let x=e.x;x<e.x+a;x++)for(let z=e.z;z<e.z+b;z++){ const k=x+','+z; S.hm.set(k,Math.max(S.hm.get(k)||0,e.y+p.h)); }
   S.hmMax=Math.max(S.hmMax,e.y+p.h); S.m.maxY=Math.max(S.m.maxY,(e.y+p.h)*P);
   if(anim){ const y=o.position.y; anims.push({o,kind:'drop',t0:performance.now(),dur:200,y}); o.position.y=y+.8; puff(o,p); }
@@ -2250,7 +2292,11 @@ function fPlace(pose,hr){
   const e={id:pose.p.item,c:pose.p.c,x:pose.fx,z:pose.fz,y:pose.y,hr}; F.list.push(e); fAddObj(e,true); fHist({t:'add',e});
   sClick(); if(navigator.vibrate) try{navigator.vibrate(10);}catch(_){}
   fSave(); fUpdateTop();
+  if(FITEM[e.id]&&FITEM[e.id].sign) setTimeout(()=>fAskSign(e,true),250);
 }
+let fSignE=null;
+function fAskSign(e,isNew){ fSignE=e; $('fSignTxt').value=e.txt||''; $('fSignBox').classList.remove('hidden'); setTimeout(()=>$('fSignTxt').focus(),50); }
+function fSignDone(ok){ const e=fSignE; fSignE=null; $('fSignBox').classList.add('hidden'); if(!ok||!e||!F) return; const t=$('fSignTxt').value.split('\n').slice(0,4).join('\n').slice(0,80); if(t===(e.txt||'')) return; fHist({t:'txt',e,from:e.txt||''}); e.txt=t; const o=fObjOf(e); if(o) fSignFace(o,e); fSave(); sClick(); }
 function fRemoveAt(cx,cy){
   const r=canvas.getBoundingClientRect(); ndc.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1); ray.setFromCamera(ndc,camera);
   const hits=ray.intersectObjects(F.objs,true); if(!hits.length){ hint('지울 블록을 눌러요',1200); return; }
@@ -2265,6 +2311,7 @@ function fUndo(){
   else if(h.t==='add'){ const i=F.list.indexOf(h.e); if(i>=0) F.list.splice(i,1); }
   else if(h.t==='del'){ F.list.splice(Math.min(h.i,F.list.length),0,h.e); }
   else if(h.t==='move'){ Object.assign(h.e,h.from); }
+  else if(h.t==='txt'){ h.e.txt=h.from; }
   fRebuild(); fSave(); sPick();
 }
 function fHist(h){ (F.hist=F.hist||[]).push(h); if(F.hist.length>200) F.hist.shift(); }
@@ -2282,9 +2329,9 @@ function fRecalcHM(skip){
   for(const e of F.list){ if(e===skip) continue; const d=fDims(e); for(let x=e.x;x<e.x+d.a;x++)for(let z=e.z;z<e.z+d.b;z++){ const k=x+','+z; S.hm.set(k,Math.max(S.hm.get(k)||0,e.y+d.h)); } S.hmMax=Math.max(S.hmMax,e.y+d.h); S.m.maxY=Math.max(S.m.maxY,(e.y+d.h)*P); }
 }
 // 옆으로 밀었을 때 높이: 같은 높이를 유지하되, 아래가 비면 내려앉고 막히면 위로 올라가요
-function fSettleY(e,nx,nz,d,startY){
+function fSettleY(e,nx,nz,d,startY,noDrop){
   const boxes=[]; for(const o of F.list){ if(o===e) continue; const od=fDims(o); if(o.x<nx+d.a&&o.x+od.a>nx&&o.z<nz+d.b&&o.z+od.b>nz) boxes.push([o.y,o.y+od.h]); }
-  let y=1; for(const [y0,y1] of boxes) if(y1<=startY) y=Math.max(y,y1);
+  let y=1; if(noDrop) y=startY; else for(const [y0,y1] of boxes) if(y1<=startY) y=Math.max(y,y1);
   for(let k=0;k<400;k++){ let hit=false; for(const [y0,y1] of boxes) if(y0<y+d.h&&y1>y){ y=y1; hit=true; } if(!hit) break; }
   return y;
 }
@@ -2304,17 +2351,20 @@ function fSetTool(t){
   $('fMovePad').classList.toggle('hidden',t!=='move'); $('fMovePad').style.bottom=($('fBottom').offsetHeight+24)+'px'; if(t!=='move') fDeselect(); else fMoveTitle();
   document.querySelectorAll('.fpc').forEach(el=>el.classList.toggle('sel',t==='place'&&el.dataset.id===F.item)); fHidePreview();
 }
-function fMoveTitle(){ $('fMoveT').textContent=F.sel?`${FITEM[F.sel.id].label||'블록'} 옮기는 중`:'옮길 블록을 눌러요'; $('fMovePad').querySelectorAll('button').forEach(b=>{ if(b.dataset.d!=='done') b.disabled=!F.sel; b.style.opacity=(F.sel||b.dataset.d==='done')?1:.4; }); }
+function fMoveTitle(){ const si=F.sel&&FITEM[F.sel.id]; $('fSignRow').style.display=si&&si.sign?'flex':'none'; $('fSignRow').querySelectorAll('.wv').forEach(b=>b.style.display=si&&si.wall?'':'none'); $('fMoveT').textContent=F.sel?`${FITEM[F.sel.id].label||'블록'} 옮기는 중`:'옮길 블록을 눌러요'; $('fMovePad').querySelectorAll('button').forEach(b=>{ if(b.dataset.d!=='done') b.disabled=!F.sel; b.style.opacity=(F.sel||b.dataset.d==='done')?1:.4; }); }
 function fSelectEntry(e){ F.sel=e; fSelBox(); fMoveTitle(); sPick(); }
 function fDeselect(){ if(!F) return; F.sel=null; fSelBox(); if($('fMoveT')) fMoveTitle(); }
 function fCamDir(){ const v=new THREE.Vector3(); camera.getWorldDirection(v); return Math.abs(v.x)>Math.abs(v.z)?[Math.sign(v.x),0]:[0,Math.sign(v.z)]; }
 function fMoveSel(dir){
   const e=F.sel; if(!e) return; const from={x:e.x,z:e.z,y:e.y,hr:e.hr};
+  if(dir==='edit'){ fAskSign(e); return; }
+  if(dir==='vup'||dir==='vdown'){ const d=fDims(e); if(dir==='vup') e.y=fSettleY(e,e.x,e.z,d,e.y+1,true); else { const ny=e.y-1; if(ny<1||fSettleY(e,e.x,e.z,d,ny,true)!==ny){ hint('더 내려갈 수 없어요',900); sNope(); return; } e.y=ny; }
+    fHist({t:'move',e,from}); fPosObj(e); fRecalcHM(); fSave(); sClick(); return; }
   if(dir==='turn'){ e.hr=(e.hr+1)%4; }
   else { const [fx,fz]=fCamDir(); const m={up:[fx,fz],down:[-fx,-fz],right:[-fz,fx],left:[fz,-fx]}[dir]; e.x+=m[0]; e.z+=m[1]; }
   const d=fDims(e); e.x=Math.max(0,Math.min(FB_SIZE-d.a,e.x)); e.z=Math.max(0,Math.min(FB_SIZE-d.b,e.z));
   if(e.x===from.x&&e.z===from.z&&e.hr===from.hr){ hint('판 끝이라 더 못 가요',900); sNope(); return; }
-  e.y=fSettleY(e,e.x,e.z,d,from.y);
+  e.y=fSettleY(e,e.x,e.z,d,from.y,!!FITEM[e.id].wall);
   fHist({t:'move',e,from}); fPosObj(e); fRecalcHM(); fSave(); sClick();
 }
 function fUpdateTop(){ if(!F) return; $('fWho').textContent=F.name?`${F.name}`:'이름 없음'; $('fTitle').value=F.title||''; $('fCount').textContent=`블록 ${F.list.length}개`; }
@@ -2380,7 +2430,7 @@ window.addEventListener('pointermove',e=>{
   if(!fDrag) return; if(!fDrag.moved&&Math.hypot(e.clientX-fDrag.sx,e.clientY-fDrag.sy)<8) return; fDrag.moved=true;
   const hit=rayHit(e.clientX,e.clientY); if(hit.none) return; const en=fDrag.e, d=fDims(en);
   let nx=Math.round(hit.gx-d.a/2), nz=Math.round(hit.gz-d.b/2); nx=Math.max(0,Math.min(FB_SIZE-d.a,nx)); nz=Math.max(0,Math.min(FB_SIZE-d.b,nz));
-  if(nx===en.x&&nz===en.z) return; en.x=nx; en.z=nz; en.y=fSettleY(en,nx,nz,d,1e9); fPosObj(en);
+  if(nx===en.x&&nz===en.z) return; en.x=nx; en.z=nz; en.y=FITEM[en.id].wall?fSettleY(en,nx,nz,d,fDrag.from.y,true):fSettleY(en,nx,nz,d,1e9); fPosObj(en);
 });
 window.addEventListener('pointerup',()=>{
   if(!fDrag) return; const D=fDrag; fDrag=null; controls.enabled=true; fRecalcHM();
@@ -2402,6 +2452,8 @@ $('fBack').onclick=()=>{ fSetTool('place'); fSave(); fHidePreview(); controls.au
 $('fTurn').onclick=()=>{ if(F.tool==='move'&&F.sel){ fMoveSel('turn'); return; } F.hr=(F.hr+1)%4; sPick(); hint(['↑ 기본 방향','→ 90° 돌림','↓ 180° 돌림','← 270° 돌림'][F.hr],900); if(F.hover&&fGhost) fGhost.rotation.y=F.hr*Math.PI/2; };
 $('fErase').onclick=()=>{ fSetTool(F.tool==='erase'?'place':'erase'); hint(F.tool==='erase'?'지울 블록을 눌러요 🗑️':'다시 쌓기 모드예요',1500); };
 $('fUndo').onclick=()=>fUndo();
+$('fSignOk').onclick=()=>fSignDone(true); $('fSignNo').onclick=()=>fSignDone(false);
+$('fSignTxt').addEventListener('input',()=>{ const t=$('fSignTxt'); const L=t.value.split('\n'); if(L.length>4) t.value=L.slice(0,4).join('\n'); });
 $('fMove').onclick=()=>{ fSetTool(F.tool==='move'?'place':'move'); hint(F.tool==='move'?'옮길 블록을 누르고 화살표로 한 칸씩 옮기거나 끌어서 옮겨요 ✋':'다시 쌓기 모드예요',2200); };
 $('fMovePad').querySelectorAll('button').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); ac(); const d=b.dataset.d;
   if(d==='done'){ fSetTool('place'); return; } if(!F.sel) return;
