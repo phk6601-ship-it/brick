@@ -120,6 +120,9 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 #fParts{flex:1;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;min-width:0}
 #fParts::-webkit-scrollbar{display:none}
 .fpc{width:100px}
+.fsc{flex:none;width:34px;border-radius:12px;background:rgba(255,255,255,.75);font-size:18px;color:#7a5a00;box-shadow:0 2px 0 #d9a514}
+.fsc:active{transform:scale(.9)}
+.fsc.off{opacity:.25;pointer-events:none}
 .fpc img{width:78px;height:62px}
 #fColors{flex:none;display:grid;grid-template-columns:repeat(10,24px);gap:5px;align-content:center;background:rgba(255,255,255,.5);padding:6px;border-radius:14px}
 .fcol{width:24px;height:24px;border-radius:50%;border:2px solid rgba(0,0,0,.15)}
@@ -228,7 +231,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
   </div>
   <div id="fBottom">
     <div id="fCats"></div>
-    <div class="frow"><div id="fParts"></div><div id="fColors"></div></div>
+    <div class="frow"><button class="fsc" id="fScL">◀</button><div id="fParts"></div><button class="fsc" id="fScR">▶</button><div id="fColors"></div></div>
   </div>
 </section>
 <div id="fSignBox" class="hidden"><div class="dbox">
@@ -2371,13 +2374,14 @@ function fUpdateTop(){ if(!F) return; $('fWho').textContent=F.name?`${F.name}`:'
 function fRenderCats(){ const box=$('fCats'); box.innerHTML=''; for(const c of FCATS){ const b=document.createElement('button'); b.className='fcat'+(F.cat===c.id?' on':''); b.textContent=c.name; b.onclick=()=>{ F.cat=c.id; fRenderCats(); fRenderParts(); }; box.appendChild(b); } }
 function fItemColor(it){ return it.fixed||(it.t==='custom'&&!it.colorable?'white':F.color); }
 function fRenderParts(){
-  const box=$('fParts'); box.innerHTML='';
+  const box=$('fParts'); const keep=box.dataset.cat===F.cat?box.scrollLeft:0; box.dataset.cat=F.cat; box.innerHTML='';
   const cat=FCATS.find(c=>c.id===F.cat);
   for(const it of cat.items){
     const p=mkFreeP(it,fItemColor(it)); const el=document.createElement('div'); el.className='pc fpc'+(F.item===it.id&&F.tool==='place'?' sel':''); el.dataset.id=it.id;
     el.innerHTML=`<img src="${partThumb(p,0)}" alt=""><div class="pl">${p.label}</div>`;
     fBindCard(el,it); box.appendChild(el);
   }
+  box.scrollLeft=keep; requestAnimationFrame(fScrollUI);
 }
 function fRenderColors(){ const box=$('fColors'); box.innerHTML='';
   for(const c of FCOLORS){ const d=COL[c]; const b=document.createElement('button'); b.className='fcol'+(F.color===c?' on':''); b.style.background='#'+d.h.toString(16).padStart(6,'0'); if(d.t) b.style.opacity=.6; b.title=c; b.onclick=()=>{ F.color=c; fRenderColors(); fRenderParts(); sPick(); }; box.appendChild(b); } }
@@ -2385,17 +2389,23 @@ function fSelect(id){ F.item=id; if(F.tool!=='place') fSetTool('place'); documen
 let fHeld=null;
 function fBindCard(el,it){
   el.addEventListener('pointerdown',e=>{ if(locked||mode!=='free') return; e.preventDefault(); ac(); try{ el.setPointerCapture(e.pointerId); }catch(_){}
-    fHeld={it,el,sx:e.clientX,sy:e.clientY,drag:false,touch:e.pointerType!=='mouse'}; });
+    fFlingId++; fHeld={it,el,sx:e.clientX,sy:e.clientY,drag:false,scroll:false,sl:$('fParts').scrollLeft,touch:e.pointerType!=='mouse'}; });
   el.addEventListener('pointermove',e=>{ if(!fHeld||fHeld.el!==el) return;
-    if(!fHeld.drag&&Math.hypot(e.clientX-fHeld.sx,e.clientY-fHeld.sy)>12){ fHeld.drag=true; controls.enabled=false; fSelect(it.id); }
+    const dx=e.clientX-fHeld.sx, dy=e.clientY-fHeld.sy;
+    if(fHeld.scroll){ $('fParts').scrollLeft=fHeld.sl-dx; fHeld.vx=e.clientX-(fHeld.lx??e.clientX); fHeld.lx=e.clientX; return; }
+    if(!fHeld.drag&&Math.hypot(dx,dy)>12){ if(Math.abs(dx)>Math.abs(dy)*1.1){ fHeld.scroll=true; fHeld.lx=e.clientX; return; } fHeld.drag=true; controls.enabled=false; fSelect(it.id); }
     if(fHeld.drag) fPreview(e.clientX,e.clientY-(fHeld.touch?60:0)); });
   el.addEventListener('pointerup',e=>{ if(!fHeld||fHeld.el!==el) return; const h=fHeld; fHeld=null; controls.enabled=true;
+    if(h.scroll){ fFling(-(h.vx||0)); return; }
     if(!h.drag){ fSelect(it.id); hint('바닥이나 블록 위를 누르면 놓여요',1500); return; }
     const pose=F.hover; fHidePreview();
     const br=$('fBottom').getBoundingClientRect(); if(e.clientY>br.top||!pose){ return; }
     fPlace(pose,F.hr); });
   el.addEventListener('pointercancel',()=>{ fHeld=null; controls.enabled=true; fHidePreview(); });
 }
+let fFlingId=0;
+function fFling(v){ const fp=$('fParts'), id=++fFlingId; v=Math.max(-60,Math.min(60,v)); const step=()=>{ if(id!==fFlingId||Math.abs(v)<.5) return; fp.scrollLeft+=v; v*=.9; requestAnimationFrame(step); }; requestAnimationFrame(step); }
+function fScrollUI(){ const fp=$('fParts'); if(!fp) return; const max=fp.scrollWidth-fp.clientWidth; $('fScL').classList.toggle('off',fp.scrollLeft<=2); $('fScR').classList.toggle('off',fp.scrollLeft>=max-2); }
 let fGhost=null;
 function fPreview(cx,cy){
   const it=FITEM[F.item]; const pose=fPose(it,F.hr,cx,cy); F.hover=pose;
@@ -2452,6 +2462,10 @@ $('fBack').onclick=()=>{ fSetTool('place'); fSave(); fHidePreview(); controls.au
 $('fTurn').onclick=()=>{ if(F.tool==='move'&&F.sel){ fMoveSel('turn'); return; } F.hr=(F.hr+1)%4; sPick(); hint(['↑ 기본 방향','→ 90° 돌림','↓ 180° 돌림','← 270° 돌림'][F.hr],900); if(F.hover&&fGhost) fGhost.rotation.y=F.hr*Math.PI/2; };
 $('fErase').onclick=()=>{ fSetTool(F.tool==='erase'?'place':'erase'); hint(F.tool==='erase'?'지울 블록을 눌러요 🗑️':'다시 쌓기 모드예요',1500); };
 $('fUndo').onclick=()=>fUndo();
+$('fScL').onclick=()=>(fFlingId++,0)||$('fParts').scrollBy({left:-$('fParts').clientWidth*.8,behavior:'smooth'});
+$('fScR').onclick=()=>(fFlingId++,0)||$('fParts').scrollBy({left:$('fParts').clientWidth*.8,behavior:'smooth'});
+$('fParts').addEventListener('scroll',fScrollUI,{passive:true}); addEventListener('resize',()=>{ try{ fScrollUI(); }catch(_){} });
+$('fParts').addEventListener('wheel',e=>{ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ $('fParts').scrollLeft+=e.deltaY; e.preventDefault(); } },{passive:false});
 $('fSignOk').onclick=()=>fSignDone(true); $('fSignNo').onclick=()=>fSignDone(false);
 $('fSignTxt').addEventListener('input',()=>{ const t=$('fSignTxt'); const L=t.value.split('\n'); if(L.length>4) t.value=L.slice(0,4).join('\n'); });
 $('fMove').onclick=()=>{ fSetTool(F.tool==='move'?'place':'move'); hint(F.tool==='move'?'옮길 블록을 누르고 화살표로 한 칸씩 옮기거나 끌어서 옮겨요 ✋':'다시 쌓기 모드예요',2200); };
